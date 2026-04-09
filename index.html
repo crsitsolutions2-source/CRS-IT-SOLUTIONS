@@ -1,0 +1,3598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- cf-email-obfuscation: off -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRS IT Solutions — Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!--
+  ╔═══════════════════════════════════════════════════════════╗
+  ║  EMAILJS SETUP (one-time, takes 5 minutes — free)        ║
+  ║  1. Sign up free at https://www.emailjs.com              ║
+  ║  2. Add Email Service → connect crsitsolutions@hotmail   ║
+  ║  3. Create Email Template. Use these variables:          ║
+  ║       {{user_name}}  {{user_email}}  {{role}}            ║
+  ║       {{code}}       {{from_name}}                       ║
+  ║     Subject: New Portal Account — Verification Code      ║
+  ║     Body: A new {{role}} account was created for         ║
+  ║           {{user_name}} ({{user_email}}).                ║
+  ║           Verification code: {{code}}                    ║
+  ║  4. Copy Service ID, Template ID, Public Key             ║
+  ║  5. Paste into EMAILJS_CONFIG below                      ║
+  ╚═══════════════════════════════════════════════════════════╝
+  -->
+
+  <style>
+    :root {
+      --navy: #0A2342;
+      --blue: #1565C0;
+      --accent: #1E88E5;
+      --sky: #42A5F5;
+      --pale: #E3F2FD;
+      --pale2: #F0F7FF;
+      --white: #fff;
+      --off: #F8FBFF;
+      --grey: #546E7A;
+      --lgrey: #ECEFF1;
+      --green: #00C853;
+      --gs: #E8F5E9;
+      --orange: #FF6D00;
+      --os: #FFF3E0;
+      --red: #D32F2F;
+      --rs: #FFEBEE;
+      --gold: #F9A825;
+      --golds: #FFF8E1;
+      --radius: 14px;
+      --sh: 0 4px 24px rgba(10, 35, 66, .09);
+      --sh2: 0 8px 40px rgba(10, 35, 66, .16);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--off);
+      color: #1A2332;
+      line-height: 1.7;
+      min-height: 100vh
+    }
+
+    .page {
+      display: none;
+      min-height: 100vh
+    }
+
+    .page.active {
+      display: flex;
+      flex-direction: column
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background: var(--navy);
+      padding: 10px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0
+    }
+
+    .tb-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none
+    }
+
+    .tb-logo {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--sky));
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Sora', sans-serif;
+      font-weight: 800;
+      color: #fff;
+      font-size: .82rem;
+      flex-shrink: 0
+    }
+
+    .tb-name {
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      color: #fff;
+      font-size: .88rem;
+      letter-spacing: .04em
+    }
+
+    .tb-sub {
+      color: rgba(255, 255, 255, .48);
+      font-size: .66rem;
+      display: block
+    }
+
+    .tb-right {
+      display: flex;
+      align-items: center;
+      gap: 9px
+    }
+
+    .tb-user {
+      color: rgba(255, 255, 255, .72);
+      font-size: .79rem;
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .av {
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: .69rem;
+      background: var(--accent)
+    }
+
+    .av.adm {
+      background: var(--gold)
+    }
+
+    .av.cli {
+      background: var(--green)
+    }
+
+    .btn-lo {
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .18);
+      color: rgba(255, 255, 255, .78);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: .73rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .2s
+    }
+
+    .btn-lo:hover {
+      background: rgba(255, 255, 255, .18);
+      color: #fff
+    }
+
+    /* AUTH */
+    #page-auth {
+      background: linear-gradient(135deg, var(--navy) 0%, #0d3260 55%, #1565C0 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px
+    }
+
+    .auth-card {
+      background: #fff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 430px;
+      box-shadow: var(--sh2);
+      overflow: hidden
+    }
+
+    .auth-hd {
+      background: var(--navy);
+      padding: 24px 28px 18px;
+      text-align: center
+    }
+
+    .auth-lbig {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, var(--accent), var(--sky));
+      border-radius: 13px;
+      margin: 0 auto 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Sora', sans-serif;
+      font-weight: 800;
+      color: #fff;
+      font-size: 1.05rem
+    }
+
+    .auth-hd h1 {
+      color: #fff;
+      font-family: 'Sora', sans-serif;
+      font-size: 1.18rem;
+      font-weight: 700
+    }
+
+    .auth-hd p {
+      color: rgba(255, 255, 255, .52);
+      font-size: .77rem;
+      margin-top: 3px
+    }
+
+    .auth-bd {
+      padding: 24px 28px 28px
+    }
+
+    .fg {
+      margin-bottom: 14px
+    }
+
+    .fg label {
+      display: block;
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px
+    }
+
+    .fg input,
+    .fg select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--lgrey);
+      border-radius: 9px;
+      font-size: .85rem;
+      font-family: inherit;
+      color: #1A2332;
+      background: var(--off);
+      transition: border-color .2s;
+      outline: none
+    }
+
+    .fg input:focus,
+    .fg select:focus {
+      border-color: var(--accent);
+      background: #fff
+    }
+
+    .btn-p {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .25s;
+      box-shadow: 0 4px 14px rgba(21, 101, 192, .28)
+    }
+
+    .btn-p:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(21, 101, 192, .38)
+    }
+
+    .aerr {
+      background: var(--rs);
+      color: var(--red);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: .79rem;
+      margin-bottom: 12px;
+      display: none
+    }
+
+    .aerr.show {
+      display: block
+    }
+
+    .anote {
+      text-align: center;
+      font-size: .72rem;
+      color: var(--grey);
+      margin-top: 12px;
+      line-height: 1.5
+    }
+
+    /* DASH */
+    .dash-body {
+      display: flex;
+      flex: 1;
+      min-height: 0
+    }
+
+    .sidebar {
+      width: 228px;
+      background: var(--navy);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 0
+    }
+
+    .ss {
+      padding: 7px 15px 3px;
+      font-size: .61rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, .3);
+      letter-spacing: .1em;
+      text-transform: uppercase
+    }
+
+    .si {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 17px;
+      color: rgba(255, 255, 255, .6);
+      cursor: pointer;
+      transition: all .2s;
+      font-size: .81rem;
+      font-weight: 500;
+      border-left: 3px solid transparent
+    }
+
+    .si:hover {
+      background: rgba(255, 255, 255, .06);
+      color: #fff
+    }
+
+    .si.active {
+      background: rgba(30, 136, 229, .2);
+      color: #fff;
+      border-left-color: var(--sky)
+    }
+
+    .si svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0
+    }
+
+    .sib {
+      margin-left: auto;
+      background: var(--accent);
+      color: #fff;
+      font-size: .58rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      min-width: 19px;
+      text-align: center
+    }
+
+    .dm {
+      flex: 1;
+      padding: 24px 26px;
+      overflow-y: auto
+    }
+
+    /* PANELS */
+    .panel {
+      display: none
+    }
+
+    .panel.active {
+      display: block
+    }
+
+    .ph {
+      margin-bottom: 20px
+    }
+
+    .ph h2 {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--navy)
+    }
+
+    .ph p {
+      color: var(--grey);
+      font-size: .83rem;
+      margin-top: 2px
+    }
+
+    /* STATS */
+    .srow {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 13px;
+      margin-bottom: 24px
+    }
+
+    .sc {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      box-shadow: var(--sh);
+      border-left: 4px solid var(--accent)
+    }
+
+    .sc.g {
+      border-left-color: var(--green)
+    }
+
+    .sc.o {
+      border-left-color: var(--orange)
+    }
+
+    .sc.n {
+      border-left-color: var(--navy)
+    }
+
+    .sc.gd {
+      border-left-color: var(--gold)
+    }
+
+    .sn {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--navy)
+    }
+
+    .sl {
+      font-size: .7rem;
+      color: var(--grey);
+      font-weight: 600;
+      margin-top: 1px
+    }
+
+    /* CARD */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--sh);
+      margin-bottom: 18px
+    }
+
+    .ct {
+      font-family: 'Sora', sans-serif;
+      font-size: .94rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .ct svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent)
+    }
+
+    /* FORMS */
+    .fr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .fr.t3 {
+      grid-template-columns: 1fr 1fr 1fr
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--lgrey);
+      border-radius: 9px;
+      font-size: .85rem;
+      font-family: inherit;
+      color: #1A2332;
+      background: var(--off);
+      transition: border-color .2s;
+      outline: none;
+      resize: vertical;
+      min-height: 82px
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      background: #fff
+    }
+
+    .bs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 20px;
+      background: linear-gradient(135deg, var(--blue), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-size: .83rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .25s;
+      box-shadow: 0 3px 11px rgba(21, 101, 192, .26)
+    }
+
+    .bs:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 17px rgba(21, 101, 192, .36)
+    }
+
+    .bsec {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      background: var(--pale2);
+      color: var(--navy);
+      border: 1.5px solid var(--pale);
+      border-radius: 9px;
+      font-size: .82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .2s;
+      margin-left: 7px
+    }
+
+    .bsec:hover {
+      background: var(--pale)
+    }
+
+    .bdel {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: var(--rs);
+      color: var(--red);
+      border: 1.5px solid #FFCDD2;
+      border-radius: 7px;
+      font-size: .76rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .bdel:hover {
+      background: #FFCDD2
+    }
+
+    .bgrn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: var(--gs);
+      color: #1B5E20;
+      border: 1.5px solid #C8E6C9;
+      border-radius: 7px;
+      font-size: .76rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .bgrn:hover {
+      background: #C8E6C9
+    }
+
+    /* TABLE */
+    .dt {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .81rem
+    }
+
+    .dt th {
+      background: var(--pale2);
+      color: var(--navy);
+      font-weight: 700;
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 2px solid var(--pale);
+      white-space: nowrap
+    }
+
+    .dt td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--lgrey);
+      color: #1A2332;
+      vertical-align: middle
+    }
+
+    .dt tr:last-child td {
+      border-bottom: none
+    }
+
+    .dt tr:hover td {
+      background: var(--pale2)
+    }
+
+    /* BADGES */
+    .bx {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: .69rem;
+      font-weight: 700
+    }
+
+    .bx.done {
+      background: var(--gs);
+      color: #1B5E20
+    }
+
+    .bx.pending {
+      background: var(--os);
+      color: #E65100
+    }
+
+    .bx.review {
+      background: var(--pale);
+      color: var(--blue)
+    }
+
+    .bx.emp {
+      background: #EDE7F6;
+      color: #4527A0
+    }
+
+    .bx.client {
+      background: var(--gs);
+      color: #1B5E20
+    }
+
+    .bx.df {
+      background: var(--gs);
+      color: #1B5E20
+    }
+
+    .bx.nf {
+      background: var(--pale);
+      color: var(--blue)
+    }
+
+    .dap {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: .69rem;
+      font-weight: 700
+    }
+
+    .dh {
+      background: var(--gs);
+      color: #1B5E20
+    }
+
+    .dm2 {
+      background: var(--os);
+      color: #E65100
+    }
+
+    .dl {
+      background: var(--rs);
+      color: var(--red)
+    }
+
+    .lc {
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .lc a {
+      color: var(--accent);
+      text-decoration: none
+    }
+
+    .lc a:hover {
+      text-decoration: underline
+    }
+
+    /* FILTER */
+    .fb {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 14px;
+      flex-wrap: wrap
+    }
+
+    .fb input,
+    .fb select {
+      padding: 6px 11px;
+      border: 1.5px solid var(--lgrey);
+      border-radius: 8px;
+      font-size: .8rem;
+      font-family: inherit;
+      background: #fff;
+      outline: none;
+      transition: border-color .2s
+    }
+
+    .fb input:focus,
+    .fb select:focus {
+      border-color: var(--accent)
+    }
+
+    /* WELCOME BANNER */
+    .wb {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      border-radius: 15px;
+      padding: 20px 24px;
+      color: #fff;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .wb::before {
+      content: '';
+      position: absolute;
+      right: -35px;
+      top: -35px;
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .05)
+    }
+
+    .wb h2 {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700
+    }
+
+    .wb p {
+      font-size: .8rem;
+      color: rgba(255, 255, 255, .65);
+      margin-top: 3px
+    }
+
+    .wb.adm {
+      background: linear-gradient(135deg, #1A237E, var(--navy))
+    }
+
+    .wb.cli {
+      background: linear-gradient(135deg, #1B5E20, #2E7D32)
+    }
+
+    /* CODE BOX */
+    .cbx {
+      background: var(--navy);
+      border-radius: 11px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 12px
+    }
+
+    .cbx .cv {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: .15em
+    }
+
+    .cbx .cl {
+      font-size: .69rem;
+      color: rgba(255, 255, 255, .52);
+      margin-top: 1px
+    }
+
+    .cpbtn {
+      background: rgba(255, 255, 255, .11);
+      border: 1px solid rgba(255, 255, 255, .2);
+      color: #fff;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: .74rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap
+    }
+
+    .cpbtn:hover {
+      background: rgba(255, 255, 255, .2)
+    }
+
+    /* MODAL */
+    .mo {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 35, 66, .52);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px
+    }
+
+    .mo.show {
+      display: flex
+    }
+
+    .md {
+      background: #fff;
+      border-radius: 16px;
+      padding: 26px 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--sh2);
+      position: relative
+    }
+
+    .md h3 {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .mc {
+      position: absolute;
+      top: 13px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--grey);
+      transition: color .2s
+    }
+
+    .mc:hover {
+      color: var(--navy)
+    }
+
+    .merr {
+      background: var(--rs);
+      color: var(--red);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: .78rem;
+      margin-bottom: 11px;
+      display: none
+    }
+
+    .merr.show {
+      display: block
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy);
+      color: #fff;
+      padding: 11px 17px;
+      border-radius: 11px;
+      font-size: .81rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--sh2);
+      z-index: 9999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .35s cubic-bezier(.34, 1.56, .64, 1)
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1
+    }
+
+    .toast.success {
+      background: #1B5E20
+    }
+
+    .toast.error {
+      background: var(--red)
+    }
+
+    /* INNER TABS */
+    .itabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 16px;
+      flex-wrap: wrap
+    }
+
+    .itab {
+      padding: 7px 15px;
+      border-radius: 7px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--lgrey);
+      background: #fff;
+      color: var(--grey);
+      font-family: inherit;
+      transition: all .2s
+    }
+
+    .itab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent)
+    }
+
+    .empty {
+      text-align: center;
+      padding: 38px 18px;
+      color: var(--grey)
+    }
+
+    .empty .ei {
+      font-size: 2.4rem;
+      margin-bottom: 7px
+    }
+
+    .empty p {
+      font-size: .82rem
+    }
+
+    /* PROFILE */
+    .prof-header {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 24px;
+      flex-wrap: wrap
+    }
+
+    .prof-avatar-wrap {
+      position: relative;
+      flex-shrink: 0
+    }
+
+    .prof-avatar-img {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--pale);
+      background: var(--lgrey);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Sora', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      color: var(--accent)
+    }
+
+    .prof-avatar-img img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover
+    }
+
+    .prof-edit-btn {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .2s
+    }
+
+    .prof-edit-btn:hover {
+      background: var(--blue)
+    }
+
+    .prof-edit-btn svg {
+      width: 13px;
+      height: 13px;
+      color: #fff
+    }
+
+    .prof-info h3 {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy)
+    }
+
+    .prof-info .pi-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pale);
+      color: var(--blue);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-top: 5px
+    }
+
+    .prof-info .pi-email {
+      font-size: .82rem;
+      color: var(--grey);
+      margin-top: 4px
+    }
+
+    .prof-info .pi-dept {
+      font-size: .79rem;
+      color: var(--grey);
+      margin-top: 2px
+    }
+
+    .prof-divider {
+      height: 1px;
+      background: var(--lgrey);
+      margin: 18px 0
+    }
+
+    .pass-strength {
+      height: 4px;
+      border-radius: 2px;
+      margin-top: 5px;
+      transition: all .3s
+    }
+
+    .pass-strength.weak {
+      background: var(--red);
+      width: 33%
+    }
+
+    .pass-strength.medium {
+      background: var(--orange);
+      width: 66%
+    }
+
+    .pass-strength.strong {
+      background: var(--green);
+      width: 100%
+    }
+
+    .pass-hint {
+      font-size: .7rem;
+      margin-top: 3px
+    }
+
+    /* ── CHAT ─────────────────────────────────────── */
+    /* Floating chat button */
+    .chat-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--accent));
+      border: none;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 18px rgba(21, 101, 192, .45);
+      z-index: 1500;
+      transition: all .25s
+    }
+
+    .chat-fab:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 24px rgba(21, 101, 192, .55)
+    }
+
+    .chat-fab svg {
+      width: 24px;
+      height: 24px;
+      color: #fff
+    }
+
+    .chat-fab .chat-fab-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      font-size: .62rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      display: none
+    }
+
+    .chat-fab.has-unread .chat-fab-badge {
+      display: flex
+    }
+
+    /* Chat window */
+    .chat-window {
+      position: fixed;
+      bottom: 92px;
+      right: 28px;
+      width: 340px;
+      height: 480px;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: var(--sh2);
+      z-index: 1500;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--lgrey)
+    }
+
+    .chat-window.open {
+      display: flex
+    }
+
+    /* Chat header */
+    .chat-hdr {
+      background: var(--navy);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0
+    }
+
+    .chat-hdr-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--sky));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: .82rem;
+      flex-shrink: 0;
+      overflow: hidden
+    }
+
+    .chat-hdr-av img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover
+    }
+
+    .chat-hdr-info {
+      flex: 1
+    }
+
+    .chat-hdr-name {
+      font-weight: 700;
+      color: #fff;
+      font-size: .88rem
+    }
+
+    .chat-hdr-status {
+      font-size: .7rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 1px
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      flex-shrink: 0
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .35);
+      display: inline-block;
+      flex-shrink: 0
+    }
+
+    .chat-hdr-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: rgba(255, 255, 255, .7);
+      padding: 4px;
+      border-radius: 6px;
+      transition: all .2s;
+      display: flex
+    }
+
+    .chat-hdr-close:hover {
+      background: rgba(255, 255, 255, .15);
+      color: #fff
+    }
+
+    /* Chat contact list (admin view) */
+    .chat-contacts {
+      flex: 1;
+      overflow-y: auto;
+      background: #fff
+    }
+
+    .chat-contact {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--lgrey);
+      transition: background .15s
+    }
+
+    .chat-contact:hover {
+      background: var(--pale2)
+    }
+
+    .chat-contact.active-chat {
+      background: var(--pale)
+    }
+
+    .chat-contact-av {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--pale2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--accent);
+      font-size: .82rem;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative
+    }
+
+    .chat-contact-av img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover
+    }
+
+    .chat-contact-av .status-pip {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid #fff
+    }
+
+    .chat-contact-av .status-pip.on {
+      background: var(--green)
+    }
+
+    .chat-contact-av .status-pip.off {
+      background: var(--lgrey)
+    }
+
+    .chat-contact-info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .chat-contact-name {
+      font-size: .84rem;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .chat-contact-preview {
+      font-size: .72rem;
+      color: var(--grey);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px
+    }
+
+    .chat-contact-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0
+    }
+
+    .chat-contact-time {
+      font-size: .66rem;
+      color: var(--grey)
+    }
+
+    .chat-unread-badge {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: .62rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    /* Chat messages area */
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--off)
+    }
+
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 80%
+    }
+
+    .chat-msg.sent {
+      align-self: flex-end;
+      align-items: flex-end
+    }
+
+    .chat-msg.recv {
+      align-self: flex-start;
+      align-items: flex-start
+    }
+
+    .chat-bubble {
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: .82rem;
+      line-height: 1.5;
+      word-break: break-word
+    }
+
+    .chat-msg.sent .chat-bubble {
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px
+    }
+
+    .chat-msg.recv .chat-bubble {
+      background: #fff;
+      color: var(--navy);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 4px rgba(10, 35, 66, .08)
+    }
+
+    .chat-time {
+      font-size: .63rem;
+      color: var(--grey);
+      margin-top: 3px;
+      padding: 0 3px
+    }
+
+    .chat-date-divider {
+      text-align: center;
+      font-size: .67rem;
+      color: var(--grey);
+      padding: 4px 0;
+      font-weight: 600
+    }
+
+    .chat-empty {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--grey);
+      font-size: .82rem
+    }
+
+    .chat-empty .ei {
+      font-size: 2rem;
+      margin-bottom: 6px
+    }
+
+    /* Chat input */
+    .chat-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--lgrey);
+      background: #fff;
+      flex-shrink: 0
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1.5px solid var(--lgrey);
+      border-radius: 20px;
+      font-size: .83rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+      resize: none;
+      max-height: 80px;
+      overflow-y: auto;
+      background: var(--off)
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+      background: #fff
+    }
+
+    .chat-send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all .2s
+    }
+
+    .chat-send-btn:hover {
+      background: var(--blue);
+      transform: scale(1.06)
+    }
+
+    .chat-send-btn svg {
+      width: 16px;
+      height: 16px;
+      color: #fff
+    }
+
+    /* Back button in chat (non-admin) */
+    .chat-back-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .8);
+      cursor: pointer;
+      padding: 4px 8px 4px 0;
+      font-size: .8rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: color .2s
+    }
+
+    .chat-back-btn:hover {
+      color: #fff
+    }
+
+    /* Online indicator in topbar */
+    .online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .72rem;
+      color: rgba(255, 255, 255, .65);
+      margin-left: 4px
+    }
+
+    .online-badge .od {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .4
+      }
+    }
+
+    @media(max-width:900px) {
+      .sidebar {
+        width: 185px
+      }
+
+      .dm {
+        padding: 16px 13px
+      }
+
+      .fr,
+      .fr.t3 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media(max-width:700px) {
+      .sidebar {
+        display: none
+      }
+
+      .dm {
+        padding: 14px 11px
+      }
+
+      .srow {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .prof-header {
+        flex-direction: column;
+        align-items: flex-start
+      }
+
+      .chat-window {
+        width: calc(100vw - 32px);
+        right: 16px;
+        bottom: 80px
+      }
+
+      .chat-fab {
+        bottom: 16px;
+        right: 16px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════ AUTH PAGE ══════════ -->
+  <div id="page-auth" class="page active">
+    <div class="auth-card">
+      <div class="auth-hd">
+        <div class="auth-lbig">CRS</div>
+        <h1>CRS IT Solutions Portal</h1>
+        <p>Employee &amp; Client Access</p>
+      </div>
+      <div class="auth-bd">
+
+        <!-- Login form -->
+        <div id="login-panel">
+          <div id="login-err" class="aerr"></div>
+          <div id="login-info"
+            style="display:none;background:var(--pale);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:.79rem;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+            <span id="login-info-msg"></span>
+          </div>
+          <div class="fg"><label>Email Address</label><input type="email" id="login-email" placeholder="your@email.com" autocomplete="username">
+          </div>
+          <div class="fg"><label>Password</label><input type="password" id="login-pass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()" autocomplete="current-password">
+          </div>
+          <button class="btn-p" id="login-btn" onclick="doLogin()">Login to Portal</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+            <div class="anote" style="margin-top:0;text-align:left">🔒 Access by invitation only.<br>Contact
+              <strong id="contact-email-note"></strong></div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:.69rem;color:var(--grey)"
+              title="Cloud sync status">
+              <span id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
+              <span id="sync-label">Checking…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- First-login verify -->
+        <div id="verify-panel" style="display:none">
+          <div
+            style="background:var(--golds);border-radius:9px;padding:11px 13px;margin-bottom:14px;font-size:.81rem;color:#5D4037">
+            <strong>🔐 First Login — Verification Required</strong><br>
+          Enter the 6-digit code the admin shared with you, then set your password.
+          </div>
+          <div id="verify-err" class="aerr"></div>
+          <div class="fg"><label>Verification Code</label><input type="text" id="verify-code" placeholder="6-digit code" maxlength="6" style="letter-spacing:.2em;font-size:1.18rem;text-align:center;font-weight:700">
+          </div>
+          <div class="fg"><label>New Password (min 6 chars)</label><input type="password" id="new-pass" placeholder="Create your password">
+          </div>
+          <div class="fg"><label>Confirm Password</label><input type="password" id="new-pass2" placeholder="Confirm password" onkeydown="if(event.key==='Enter')doVerify()">
+          </div>
+          <button class="btn-p" onclick="doVerify()">Verify &amp; Activate Account</button>
+          <div class="anote"><span style="cursor:pointer;color:var(--accent)" onclick="cancelV()">← Back to Login</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ ADMIN DASHBOARD ══════════ -->
+  <div id="page-admin" class="page">
+    <div class="topbar">
+      <div class="tb-brand">
+        <div class="tb-logo">CRS</div>
+        <div>
+          <div class="tb-name">CRS IT SOLUTIONS</div><span class="tb-sub">Admin Panel</span>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div style="display:flex;align-items:center;gap:5px;font-size:.69rem;color:rgba(255,255,255,.55)">
+          <span id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#ccc;display:inline-block"></span>
+          <span id="sync-label" style="font-size:.68rem"></span>
+        </div>
+        <div class="tb-user">
+          <div class="av adm">A</div><span>Admin</span>
+        </div>
+        <button class="btn-lo" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="dash-body">
+      <div class="sidebar">
+        <div class="ss">Dashboard</div>
+        <div class="si active" onclick="sp('adm','ov',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>Overview</div>
+        <div class="ss" style="margin-top:9px">Users</div>
+        <div class="si" onclick="sp('adm','users',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>Manage Users<span class="sib" id="ub">0</span></div>
+        <div class="si" onclick="sp('adm','profiles',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>View Profiles</div>
+        <div class="si" onclick="sp('adm','otp',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>OTP / Codes</div>
+        <div class="ss" style="margin-top:9px">Reports</div>
+        <div class="si" onclick="sp('adm','rpts',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>All Reports</div>
+        <div class="ss" style="margin-top:9px">Communication</div>
+        <div class="si" onclick="sp('adm','chat',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>Live Chat<span class="sib" id="adm-chat-badge" style="display:none">0</span></div>
+      </div>
+      <div class="dm">
+
+        <div id="adm-panel-ov" class="panel active">
+          <div class="wb adm">
+            <h2>Admin Dashboard 🛠️</h2>
+            <p>Create accounts, manage users and view all reports.</p>
+          </div>
+          <div class="srow">
+            <div class="sc gd">
+              <div class="sn" id="as-e">0</div>
+              <div class="sl">Employees</div>
+            </div>
+            <div class="sc g">
+              <div class="sn" id="as-c">0</div>
+              <div class="sl">Clients</div>
+            </div>
+            <div class="sc">
+              <div class="sn" id="as-bl">0</div>
+              <div class="sl">Total Backlinks</div>
+            </div>
+            <div class="sc o">
+              <div class="sn" id="as-du">0</div>
+              <div class="sl">Day Updates</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>Recent Activity</div>
+            <div id="adm-rec"></div>
+          </div>
+        </div>
+
+        <div id="adm-panel-users" class="panel">
+          <div class="ph">
+            <h2>👥 Manage Users</h2>
+            <p>Create employee &amp; client accounts. Admin sets the password directly — no verification code needed.
+            </p>
+          </div>
+
+          <!-- Create form -->
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>Create New Account</div>
+            <div class="fr">
+              <div class="fg"><label>Full Name *</label><input type="text" id="nn" placeholder="Full name"></div>
+              <div class="fg"><label>Email Address *</label><input type="email" id="ne" placeholder="user@email.com">
+              </div>
+            </div>
+            <div class="fr">
+              <div class="fg">
+                <label>Role *</label><select id="nr" onchange="toggleNU()"><option value="">Select Role</option><option value="employee">👷 Employee</option><option value="client">🏢 Client</option></select>
+              </div>
+              <div class="fg" id="nd-g" style="display:none">
+                <label>Department</label><select id="nd"><option value="">Select</option><option>SEO Team</option><option>Content Team</option><option>Link Building</option><option>Technical SEO</option><option>Social Media</option><option>Management</option></select>
+              </div>
+              <div class="fg" id="nc-g" style="display:none"><label>Company / Project</label><input type="text" id="nc" placeholder="Company name">
+              </div>
+            </div>
+            <div class="fr">
+              <div class="fg">
+                <label>Password *</label>
+                <input type="text" id="nu-pass" placeholder="Set a password for this user" autocomplete="off">
+                <div style="font-size:.7rem;color:var(--grey);margin-top:3px">Share this password with the user. They
+                  can change it later from their profile.</div>
+              </div>
+              <div class="fg" style="display:flex;align-items:flex-end;padding-bottom:4px">
+                <button type="button" class="bsec" onclick="genPass()" style="margin-left:0;white-space:nowrap">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Auto-Generate
+              </button>
+              </div>
+            </div>
+            <div id="nuerr"
+              style="background:var(--rs);color:var(--red);border-radius:7px;padding:8px 11px;font-size:.78rem;margin-bottom:11px;display:none">
+            </div>
+            <button class="bs" onclick="createUser()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Create Account</button>
+          </div>
+
+          <!-- Success box -->
+          <div id="cbox" class="card" style="display:none;border:2px solid var(--green)">
+            <div class="ct" style="color:#1B5E20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Account Created!</div>
+            <p style="font-size:.83rem;color:var(--grey);margin-bottom:10px">Share these credentials with the user. They
+              can change their password from their profile.</p>
+            <div class="cbx">
+              <div>
+                <div style="font-size:.75rem;color:rgba(255,255,255,.55);margin-bottom:4px">Login Credentials</div>
+                <div class="cv" id="ccode" style="font-size:1rem;letter-spacing:.04em;line-height:1.6"></div>
+                <div class="cl">For: <span id="cfor"></span></div>
+              </div>
+              <button class="cpbtn" onclick="cpCode()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+            </div>
+            <p id="estatus" style="font-size:.73rem;color:var(--grey);margin-top:9px"></p>
+          </div>
+
+          <!-- Users table -->
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+              </svg>All Users</div>
+            <div class="fb">
+              <input type="text" id="uf" placeholder="Search..." oninput="renderUT()">
+              <select id="urf" onchange="renderUT()"><option value="">All Roles</option><option value="employee">Employee</option><option value="client">Client</option></select>
+            </div>
+            <div id="utw"></div>
+          </div>
+        </div>
+
+        <div id="adm-panel-rpts" class="panel">
+          <div class="ph">
+            <h2>📊 All Reports</h2>
+            <p>Backlink reports and day updates — admin can delete any entry</p>
+          </div>
+          <div class="itabs">
+            <button class="itab active" onclick="switchAT('bl',this)">🔗 Backlinks</button>
+            <button class="itab" onclick="switchAT('du',this)">📅 Day Updates</button>
+          </div>
+          <div id="abl" class="card"></div>
+          <div id="adu" class="card" style="display:none"></div>
+        </div>
+
+        <!-- PROFILES PANEL -->
+        <div id="adm-panel-profiles" class="panel">
+          <div class="ph">
+            <h2>👤 User Profiles</h2>
+            <p>View detailed profiles of all employees and clients</p>
+          </div>
+          <div class="fbar" style="margin-bottom:18px">
+            <input type="text" id="prf-filter" placeholder="Search by name..." oninput="renderProfilesList()" style="padding:7px 12px;border:1.5px solid var(--lgrey);border-radius:8px;font-size:.8rem;font-family:inherit;background:#fff;outline:none">
+            <select id="prf-role-filter" onchange="renderProfilesList()" style="padding:7px 12px;border:1.5px solid var(--lgrey);border-radius:8px;font-size:.8rem;font-family:inherit;background:#fff;outline:none">
+            <option value="">All Roles</option>
+            <option value="employee">👷 Employees</option>
+            <option value="client">🏢 Clients</option>
+          </select>
+          </div>
+          <div id="profiles-list"></div>
+        </div>
+
+        <!-- OTP PANEL -->
+        <div id="adm-panel-otp" class="panel">
+          <div class="ph">
+            <h2>🔐 OTP / Verification Codes</h2>
+            <p>Generate and send verification codes to users who need to reset or activate their account</p>
+          </div>
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>Generate OTP for User</div>
+            <div class="fr">
+              <div class="fg">
+                <label>Select User *</label>
+                <select id="otp-user-sel">
+                <option value="">— Select a user —</option>
+              </select>
+              </div>
+              <div class="fg" style="display:flex;align-items:flex-end;padding-bottom:4px">
+                <button class="bs" onclick="genOTP()" style="white-space:nowrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Generate &amp; Send OTP
+              </button>
+              </div>
+            </div>
+            <div id="otp-result" style="display:none;margin-top:14px">
+              <div class="cbx">
+                <div>
+                  <div style="font-size:.72rem;color:rgba(255,255,255,.55);margin-bottom:3px">OTP Code</div>
+                  <div class="cv" id="otp-code-display">——</div>
+                  <div class="cl" id="otp-for-display">For: —</div>
+                </div>
+                <button class="cpbtn" onclick="cpOTP()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy
+              </button>
+              </div>
+              <p id="otp-status" style="font-size:.73rem;color:var(--grey);margin-top:9px"></p>
+            </div>
+          </div>
+
+          <!-- OTP history table -->
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>Pending OTPs</div>
+            <div id="otp-table"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN CHAT PANEL -->
+        <div id="adm-panel-chat" class="panel">
+          <div class="ph">
+            <h2>💬 Live Chat</h2>
+            <p>Chat with employees and clients in real time</p>
+          </div>
+          <div
+            style="display:flex;gap:0;height:460px;background:#fff;border-radius:var(--radius);box-shadow:var(--sh);overflow:hidden;border:1px solid var(--lgrey)">
+            <!-- Contact list -->
+            <div
+              style="width:200px;flex-shrink:0;border-right:1px solid var(--lgrey);display:flex;flex-direction:column">
+              <div
+                style="padding:10px 12px;border-bottom:1px solid var(--lgrey);font-size:.73rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.07em">
+                Contacts</div>
+              <div id="adm-chat-contacts" style="flex:1;overflow-y:auto"></div>
+            </div>
+            <!-- Chat area -->
+            <div style="flex:1;display:flex;flex-direction:column">
+              <div id="adm-chat-header"
+                style="padding:12px 16px;border-bottom:1px solid var(--lgrey);background:var(--pale2);display:flex;align-items:center;gap:10px">
+                <div id="adm-chat-with-av"
+                  style="width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:.82rem;flex-shrink:0">
+                </div>
+                <div>
+                  <div id="adm-chat-with-name" style="font-weight:700;font-size:.88rem;color:var(--navy)">Select a
+                    contact</div>
+                  <div id="adm-chat-with-status"
+                    style="font-size:.7rem;color:var(--grey);display:flex;align-items:center;gap:4px"></div>
+                </div>
+              </div>
+              <div id="adm-chat-msgs"
+                style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--off)">
+                <div class="chat-empty">
+                  <div class="ei">💬</div>
+                  <p>Select a contact to start chatting</p>
+                </div>
+              </div>
+              <div
+                style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--lgrey);background:#fff">
+                <input type="text" id="adm-chat-input" class="chat-input" placeholder="Type a message…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAdmMsg();}">
+                <button class="chat-send-btn" onclick="sendAdmMsg()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ EMPLOYEE DASHBOARD ══════════ -->
+  <div id="page-employee" class="page">
+    <div class="topbar">
+      <div class="tb-brand">
+        <div class="tb-logo">CRS</div>
+        <div>
+          <div class="tb-name">CRS IT SOLUTIONS</div><span class="tb-sub">Employee Portal</span>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div id="emp-online-info" class="online-badge" title="You are online">
+          <span class="od"></span><span>Online</span></div>
+        <div class="tb-user">
+          <div class="av" id="eav">E</div><span id="ename">Employee</span>
+        </div>
+        <button class="btn-lo" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="dash-body">
+      <div class="sidebar">
+        <div class="ss">Main</div>
+        <div class="si active" onclick="sp('emp','ov',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>Overview</div>
+        <div class="ss" style="margin-top:9px">Submit</div>
+        <div class="si" onclick="sp('emp','bl',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>Backlink Report<span class="sib" id="blb">0</span></div>
+        <div class="si" onclick="sp('emp','du',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>Day Update<span class="sib" id="dub">0</span></div>
+        <div class="ss" style="margin-top:9px">History</div>
+        <div class="si" onclick="sp('emp','hist',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>My Submissions</div>
+        <div class="ss" style="margin-top:9px">Account</div>
+        <div class="si" onclick="sp('emp','profile',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>My Profile</div>
+      </div>
+      <div class="dm">
+
+        <div id="emp-panel-ov" class="panel active">
+          <div class="wb">
+            <h2>Welcome, <span id="ewn">Employee</span>! 👋</h2>
+            <p>Submit your backlink reports and daily updates.</p>
+          </div>
+          <div class="srow">
+            <div class="sc">
+              <div class="sn" id="ebl">0</div>
+              <div class="sl">Backlinks</div>
+            </div>
+            <div class="sc g">
+              <div class="sn" id="edu">0</div>
+              <div class="sl">Day Updates</div>
+            </div>
+            <div class="sc n">
+              <div class="sn" id="etd">0</div>
+              <div class="sl">Updates Today</div>
+            </div>
+            <div class="sc o">
+              <div class="sn" id="ecl">0</div>
+              <div class="sl">Clients Reported</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+                <polyline points="13 2 13 9 20 9" />
+              </svg>Quick Actions</div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+              <button class="bs" onclick="sp('emp','bl',null)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Submit Backlink</button>
+              <button class="bs" style="background:linear-gradient(135deg,#1B5E20,#2E7D32)" onclick="sp('emp','du',null)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Day Update</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>Recent</div>
+            <div id="erec"></div>
+          </div>
+        </div>
+
+        <div id="emp-panel-bl" class="panel">
+          <div class="ph">
+            <h2>📎 Submit Backlink Report</h2>
+            <p>Log a backlink built for a client</p>
+          </div>
+          <div class="card">
+            <div class="fr">
+              <div class="fg"><label>Client *</label><input type="text" id="bc" placeholder="Client name"></div>
+              <div class="fg"><label>Date *</label><input type="date" id="bd"></div>
+            </div>
+            <div class="fg"><label>Title *</label><input type="text" id="btitle" placeholder="e.g. Guest Post on TechBlog — SEO Tips">
+            </div>
+            <div class="fr">
+              <div class="fg"><label>Page Linked (Source URL) *</label><input type="url" id="bsrc" placeholder="https://source-site.com/page">
+              </div>
+              <div class="fg"><label>Webpage (Target URL) *</label><input type="url" id="btgt" placeholder="https://client-site.com/page">
+              </div>
+            </div>
+            <div class="fr">
+              <div class="fg"><label>Profile URL / Name</label><input type="text" id="bprofile" placeholder="e.g. https://site.com/profile or profile name">
+              </div>
+              <div class="fg"><label>Status *</label>
+                <select id="bstatus">
+                <option value="live">🟢 Live</option>
+                <option value="pending">🟡 Pending</option>
+              </select>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Notes</label><textarea id="bnt" placeholder="Additional notes about this backlink..."></textarea>
+            </div>
+            <button class="bs" onclick="subBL()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Submit</button>
+            <button class="bsec" onclick="clrBL()">Clear</button>
+          </div>
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>My Backlinks</div>
+            <div class="fb"><input type="text" id="bfc" placeholder="Filter client..." oninput="rndBL()"><input type="date" id="bfd" oninput="rndBL()">
+            </div>
+            <div id="blw"></div>
+          </div>
+        </div>
+
+        <div id="emp-panel-du" class="panel">
+          <div class="ph">
+            <h2>📅 Submit Day Update</h2>
+            <p>Log your daily work progress</p>
+          </div>
+          <div class="card">
+            <div class="fr">
+              <div class="fg"><label>Client *</label><input type="text" id="dc" placeholder="Client name"></div>
+              <div class="fg"><label>Date *</label><input type="date" id="dd"></div>
+            </div>
+            <div class="fg">
+              <label>Tasks Completed *</label><textarea id="dn" placeholder="• On-page SEO&#10;• Built 3 backlinks..."></textarea>
+            </div>
+            <div class="fg">
+              <label>Pending / In Progress</label><textarea id="dp" placeholder="• Keyword research..."></textarea>
+            </div>
+            <div class="fg">
+              <label>Blockers / Issues</label><textarea id="di" placeholder="Any blockers..." style="min-height:66px"></textarea>
+            </div>
+            <div class="fr">
+              <div class="fg"><label>Hours Worked</label><input type="number" id="dh" placeholder="e.g. 8" min="0" max="24" step="0.5">
+              </div>
+              <div class="fg">
+                <label>Status</label><select id="ds"><option value="done">✅ Done</option><option value="pending">⏳ In Progress</option><option value="review">🔍 Review</option></select>
+              </div>
+            </div>
+            <button class="bs" onclick="subDU()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Submit</button>
+            <button class="bsec" onclick="clrDU()">Clear</button>
+          </div>
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>My Updates</div>
+            <div class="fb">
+              <input type="text" id="dfc" placeholder="Filter client..." oninput="rndDU()"><input type="date" id="dfd" oninput="rndDU()"><select id="dfs" onchange="rndDU()"><option value="">All Status</option><option value="done">Done</option><option value="pending">In Progress</option><option value="review">Review</option></select>
+            </div>
+            <div id="duw"></div>
+          </div>
+        </div>
+
+        <div id="emp-panel-hist" class="panel">
+          <div class="ph">
+            <h2>🕓 My History</h2>
+          </div>
+          <div class="itabs">
+            <button class="itab active" onclick="swHT('bl',this)">Backlinks</button><button class="itab" onclick="swHT('du',this)">Day Updates</button>
+          </div>
+          <div id="hbl" class="card"></div>
+          <div id="hdu" class="card" style="display:none"></div>
+        </div>
+
+        <!-- PROFILE PANEL -->
+        <div id="emp-panel-profile" class="panel">
+          <div class="ph">
+            <h2>👤 My Profile</h2>
+            <p>Update your profile photo and account details</p>
+          </div>
+
+          <!-- Profile card -->
+          <div class="card">
+            <div class="prof-header">
+              <div class="prof-avatar-wrap">
+                <div class="prof-avatar-img" id="prof-avatar-display">
+                  <span id="prof-avatar-initials">E</span>
+                  <img id="prof-avatar-img" src="" alt="" style="display:none;position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover">
+                </div>
+                <label class="prof-edit-btn" title="Change photo" for="prof-photo-input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </label>
+                <input type="file" id="prof-photo-input" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+              </div>
+              <div class="prof-info">
+                <h3 id="prof-display-name">Employee Name</h3>
+                <div class="pi-role">👷 Employee</div>
+                <div class="pi-email" id="prof-display-email">—</div>
+                <div class="pi-dept" id="prof-display-dept">Department</div>
+              </div>
+            </div>
+
+            <div class="prof-divider"></div>
+
+            <!-- Edit Info -->
+            <div class="ct" style="margin-bottom:14px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+              </svg>
+              Edit Profile Info
+            </div>
+            <div class="fr">
+              <div class="fg"><label>Full Name</label><input type="text" id="prof-name" placeholder="Your full name">
+              </div>
+              <div class="fg"><label>Phone Number</label><input type="tel" id="prof-phone" placeholder="+91 XXXXX XXXXX">
+              </div>
+            </div>
+            <div class="fr">
+              <div class="fg"><label>Department</label>
+                <select id="prof-dept">
+                <option value="">Select Department</option>
+                <option>SEO Team</option>
+                <option>Content Team</option>
+                <option>Link Building</option>
+                <option>Technical SEO</option>
+                <option>Social Media</option>
+                <option>Management</option>
+              </select>
+              </div>
+              <div class="fg"><label>Designation / Title</label><input type="text" id="prof-title" placeholder="e.g. SEO Specialist">
+              </div>
+            </div>
+            <div class="fg">
+              <label>Bio / About</label><textarea id="prof-bio" placeholder="Write a short bio about yourself..." style="min-height:74px"></textarea>
+            </div>
+            <button class="bs" onclick="saveProfile()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Profile
+          </button>
+          </div>
+
+          <!-- Change Password -->
+          <div class="card">
+            <div class="ct">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              Change Password
+            </div>
+            <div id="pass-err" class="aerr" style="font-size:.79rem"></div>
+            <div id="pass-ok"
+              style="background:var(--gs);color:#1B5E20;border-radius:8px;padding:8px 11px;font-size:.79rem;margin-bottom:11px;display:none">
+              ✅ Password changed successfully!</div>
+            <div class="fg"><label>Current Password</label><input type="password" id="pass-cur" placeholder="Enter current password">
+            </div>
+            <div class="fg">
+              <label>New Password</label>
+              <input type="password" id="pass-new" placeholder="Minimum 6 characters" oninput="checkPassStrength()">
+              <div class="pass-strength" id="pass-bar" style="width:0"></div>
+              <div class="pass-hint" id="pass-hint" style="color:var(--grey)"></div>
+            </div>
+            <div class="fg"><label>Confirm New Password</label><input type="password" id="pass-con" placeholder="Confirm new password">
+            </div>
+            <button class="bs" style="background:linear-gradient(135deg,#1A237E,var(--navy))" onclick="changePassword()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Change Password
+          </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ CLIENT DASHBOARD ══════════ -->
+  <div id="page-client" class="page">
+    <div class="topbar">
+      <div class="tb-brand">
+        <div class="tb-logo">CRS</div>
+        <div>
+          <div class="tb-name">CRS IT SOLUTIONS</div><span class="tb-sub">Client Portal</span>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div id="cli-online-info" class="online-badge" title="You are online">
+          <span class="od"></span><span>Online</span></div>
+        <div class="tb-user">
+          <div class="av cli" id="cav">C</div><span id="cname">Client</span>
+        </div>
+        <button class="btn-lo" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="dash-body">
+      <div class="sidebar">
+        <div class="ss">My Project</div>
+        <div class="si active" onclick="sp('cli','ov',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>Dashboard</div>
+        <div class="si" onclick="sp('cli','cbl',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>Backlinks</div>
+        <div class="si" onclick="sp('cli','cdu',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>Daily Updates</div>
+      </div>
+      <div class="dm">
+
+        <div id="cli-panel-ov" class="panel active">
+          <div class="wb cli">
+            <h2>Welcome, <span id="cwn">Client</span>! 🎯</h2>
+            <p>Track your backlinks &amp; daily progress from your CRS team.</p>
+          </div>
+          <div class="srow">
+            <div class="sc">
+              <div class="sn" id="cbl">0</div>
+              <div class="sl">Backlinks Built</div>
+            </div>
+            <div class="sc g">
+              <div class="sn" id="cdu">0</div>
+              <div class="sl">Daily Updates</div>
+            </div>
+            <div class="sc n">
+              <div class="sn" id="cda">—</div>
+              <div class="sl">Avg Domain Auth.</div>
+            </div>
+            <div class="sc o">
+              <div class="sn" id="cdays">0</div>
+              <div class="sl">Active Days</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>Recent Activity</div>
+            <div id="crec"></div>
+          </div>
+        </div>
+
+        <div id="cli-panel-cbl" class="panel">
+          <div class="ph">
+            <h2>🔗 Backlink Reports</h2>
+            <p>All backlinks built for your project</p>
+          </div>
+          <div class="card">
+            <div class="fb">
+              <input type="date" id="cbfd" oninput="rndCBL()"><select id="cbft" onchange="rndCBL()"><option value="">All Status</option><option value="live">🟢 Live</option><option value="pending">🟡 Pending</option></select>
+            </div>
+            <div id="cblw"></div>
+          </div>
+        </div>
+
+        <div id="cli-panel-cdu" class="panel">
+          <div class="ph">
+            <h2>📋 Daily Updates</h2>
+            <p>Progress from your CRS team</p>
+          </div>
+          <div class="card">
+            <div class="fb">
+              <input type="date" id="cdfd" oninput="rndCDU()"><select id="cdfs" onchange="rndCDU()"><option value="">All</option><option value="done">Done</option><option value="pending">In Progress</option><option value="review">Review</option></select>
+            </div>
+            <div id="cduw"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"><span id="ti"></span><span id="tm"></span></div>
+
+  <!-- Global loader -->
+  <div id="global-loader"
+    style="display:none;position:fixed;inset:0;background:rgba(10,35,66,.55);z-index:9998;align-items:center;justify-content:center;flex-direction:column;gap:14px">
+    <div
+      style="width:44px;height:44px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite">
+    </div>
+    <div id="global-loader-msg"
+      style="color:#fff;font-size:.88rem;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif">Loading…</div>
+  </div>
+  <style>
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+  </style>
+
+  <!-- Floating Chat Button (employee & client only) -->
+  <button class="chat-fab" id="chat-fab" onclick="toggleChatWindow()" title="Chat with Admin">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <div class="chat-fab-badge" id="chat-fab-badge">0</div>
+</button>
+
+  <!-- Chat Window (employee & client) -->
+  <div class="chat-window" id="chat-window">
+    <div class="chat-hdr">
+      <div class="chat-hdr-av" id="chat-hdr-av">A</div>
+      <div class="chat-hdr-info">
+        <div class="chat-hdr-name">CRS Admin</div>
+        <div class="chat-hdr-status" id="chat-hdr-status">
+          <span class="online-dot"></span>
+          <span style="color:rgba(255,255,255,.65);font-size:.68rem">Support</span>
+        </div>
+      </div>
+      <button class="chat-hdr-close" onclick="toggleChatWindow()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    </div>
+    <div class="chat-msgs" id="chat-msgs-user"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chat-input-user" class="chat-input" placeholder="Type a message…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendUserMsg();}">
+      <button class="chat-send-btn" onclick="sendUserMsg()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+    </div>
+  </div>
+
+  <!-- Delete modal -->
+  <div id="dm2" class="mo">
+    <div class="md">
+      <button class="mc" onclick="cm('dm2')">✕</button>
+      <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+        </svg>Delete User</h3>
+      <p style="font-size:.84rem;color:var(--grey);margin-bottom:16px">Delete <strong id="dn2"></strong>? This cannot be
+        undone.</p>
+      <button class="bdel" onclick="confDel()">Yes, Delete</button>
+      <button class="bsec" onclick="cm('dm2')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Reset modal -->
+  <div id="rm2" class="mo">
+    <div class="md">
+      <button class="mc" onclick="cm('rm2')">✕</button>
+      <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>Reset Password</h3>
+      <p style="font-size:.83rem;color:var(--grey);margin-bottom:5px">A new verification code will be sent to
+        <strong id="reset-email-display"></strong>.</p>
+      <p style="font-size:.83rem;margin-bottom:16px">User: <strong id="rn2" style="color:var(--navy)"></strong></p>
+      <button class="bs" onclick="confReset()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Generate New Code</button>
+      <button class="bsec" onclick="cm('rm2')">Cancel</button>
+      <div id="rcbx" style="display:none;margin-top:13px">
+        <div class="cbx">
+          <div>
+            <div class="cv" id="rcv">——</div>
+            <div class="cl">New Verification Code</div>
+          </div>
+          <button class="cpbtn" onclick="cpRC()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+        </div>
+        <p id="rcs" style="font-size:.72rem;color:var(--grey);margin-top:8px"></p>
+      </div>
+    </div>
+  </div>
+
+
+  <script data-cfasync="false">
+    // CRS IT Solutions Portal
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  CROSS-DEVICE SETUP — 3 minutes, completely free            ║
+// ║                                                              ║
+// ║  1. Go to  https://jsonbin.io  → Sign Up (free)             ║
+// ║  2. Click "API Keys" in the top menu → Create a key         ║
+// ║     → Copy the key, paste as JSONBIN_API_KEY below          ║
+// ║  3. Click "Bins" → Create Bin → paste this as content:      ║
+// ║     {"crs_users":[],"crs_backlinks":[],"crs_dayupdates":[]} ║
+// ║  4. Copy the Bin ID from the URL (the long string)          ║
+// ║     → paste as JSONBIN_BIN_ID below                         ║
+// ║  5. Save portal.html — now works on ALL devices!            ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+var JSONBIN_API_KEY = '$2a$10$WQorTW2/rhn/dZwdEqyScupWNKW3/.osiZcKhZSJcS309YHGOPUk2';
+var JSONBIN_BIN_ID  = '69d4fac536566621a889231a';
+var JB_READY = JSONBIN_API_KEY.indexOf('PASTE') === -1 && JSONBIN_BIN_ID.indexOf('PASTE') === -1 && JSONBIN_BIN_ID.length > 10;
+
+// ─── CLOUD DB ────────────────────────────────────────────────
+var MEM = {};
+var _syncStatus = 'idle'; // 'idle' | 'saving' | 'ok' | 'error'
+
+function jbHeaders(withBody) {
+  var h = { 'X-Master-Key': JSONBIN_API_KEY };
+  if (withBody) h['Content-Type'] = 'application/json';
+  return h;
+}
+
+var CloudDB = {
+  fetchAll: async function() {
+    if (!JB_READY) return null;
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      try {
+        var res = await fetch(
+          'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID + '/latest',
+          { headers: jbHeaders(false) }
+        );
+        if (res.status === 429) {
+          // Rate limited — wait and retry
+          await new Promise(function(r){ setTimeout(r, 1200 * attempt); });
+          continue;
+        }
+        if (!res.ok) throw new Error('Fetch ' + res.status);
+        var json = await res.json();
+        // JSONBin v3 wraps data in .record
+        var data = (json && json.record) ? json.record : json;
+        ['crs_users','crs_backlinks','crs_dayupdates'].forEach(function(k) {
+          if (Array.isArray(data[k])) {
+            MEM[k] = data[k];
+            try { localStorage.setItem(k, JSON.stringify(data[k])); } catch(e){}
+          }
+        });
+        return data;
+      } catch(e) {
+        console.warn('CloudDB.fetchAll attempt ' + attempt + ':', e.message);
+        if (attempt === 3) return null;
+        await new Promise(function(r){ setTimeout(r, 800); });
+      }
+    }
+    return null;
+  },
+
+  pushAll: async function() {
+    if (!JB_READY) return true;
+    _syncStatus = 'saving';
+    updateSyncDot();
+    var payload = {
+      crs_users:      MEM['crs_users']      || [],
+      crs_backlinks:  MEM['crs_backlinks']  || [],
+      crs_dayupdates: MEM['crs_dayupdates'] || []
+    };
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      try {
+        var res = await fetch(
+          'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID,
+          { method:'PUT', headers:jbHeaders(true), body:JSON.stringify(payload) }
+        );
+        if (res.status === 429) {
+          await new Promise(function(r){ setTimeout(r, 1200 * attempt); });
+          continue;
+        }
+        if (!res.ok) throw new Error('Push ' + res.status);
+        _syncStatus = 'ok'; updateSyncDot(); return true;
+      } catch(e) {
+        console.warn('CloudDB.pushAll attempt ' + attempt + ':', e.message);
+        if (attempt === 3) { _syncStatus = 'error'; updateSyncDot(); return false; }
+        await new Promise(function(r){ setTimeout(r, 800); });
+      }
+    }
+    _syncStatus = 'error'; updateSyncDot(); return false;
+  }
+};
+
+function updateSyncDot() {
+  var dot = document.getElementById('sync-dot');
+  if (!dot) return;
+  if (!JB_READY)         { dot.title='Local only'; dot.style.background='#999'; return; }
+  if (_syncStatus==='saving') { dot.title='Saving…'; dot.style.background='#FF9800'; return; }
+  if (_syncStatus==='ok')     { dot.title='Cloud synced ✓'; dot.style.background='#00C853'; return; }
+  if (_syncStatus==='error')  { dot.title='Sync failed — check internet'; dot.style.background='#D32F2F'; return; }
+  dot.title='Connected'; dot.style.background='#42A5F5';
+}
+
+// ─── STORAGE LAYER ───────────────────────────────────────────
+var S = {
+  get: function(k) {
+    if (MEM[k] !== undefined) return MEM[k];
+    try { var v=JSON.parse(localStorage.getItem(k)); if(v!==null){MEM[k]=v;return v;} } catch(e){}
+    return null;
+  },
+  set: function(k, v) {
+    MEM[k] = v;
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){}
+    clearTimeout(S._t);
+    S._t = setTimeout(function(){ CloudDB.pushAll(); }, 700);
+  },
+  setNow: async function(k, v) {
+    MEM[k] = v;
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){}
+    clearTimeout(S._t);
+    return await CloudDB.pushAll();
+  },
+  _t: null
+};
+
+window.addEventListener('beforeunload', function() {
+  if (!JB_READY || _syncStatus !== 'saving') return;
+  try {
+    navigator.sendBeacon && navigator.sendBeacon(
+      'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID,
+      new Blob([JSON.stringify({
+        crs_users:MEM['crs_users']||[],
+        crs_backlinks:MEM['crs_backlinks']||[],
+        crs_dayupdates:MEM['crs_dayupdates']||[]
+      })], {type:'application/json'})
+    );
+  } catch(e){}
+});
+
+// Session — local only, per device (correct behaviour)
+var Session = {
+  get:   function()  { try{return JSON.parse(localStorage.getItem('__session'));}catch(e){return null;} },
+  set:   function(v) { try{localStorage.setItem('__session',JSON.stringify(v));}catch(e){} },
+  clear: function()  { try{localStorage.removeItem('__session');}catch(e){} }
+};
+
+// ─── HELPERS ─────────────────────────────────────────────
+function gEl(x) { return document.getElementById(x); }
+function gVal(x) { var el = document.getElementById(x); return el ? el.value : ''; }
+function gc() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function esc(s) { if (!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function es(m, i) { return '<div class="empty"><div class="ei">'+(i||'📋')+'</div><p>'+m+'</p></div>'; }
+var _tt;
+function toast(m, t) {
+  var el = document.getElementById('toast');
+  if (!el) return;
+  el.className = 'toast ' + (t||'');
+  document.getElementById('ti').textContent = t==='success'?'✓':t==='error'?'✕':'ℹ';
+  document.getElementById('tm').textContent = m;
+  el.classList.add('show');
+  clearTimeout(_tt);
+  _tt = setTimeout(function(){ el.classList.remove('show'); }, 3500);
+}
+function showLoader(msg) {
+  var el = gEl('global-loader');
+  if (el) { el.style.display='flex'; gEl('global-loader-msg').textContent=msg||'Loading…'; }
+}
+function hideLoader() {
+  var el = gEl('global-loader');
+  if (el) el.style.display='none';
+}
+
+// ─── EMAILJS CONFIG ───────────────────────────────────────
+const EJC = { publicKey:'YOUR_PUBLIC_KEY', serviceId:'YOUR_SERVICE_ID', templateId:'YOUR_TEMPLATE_ID' };
+try { emailjs.init({ publicKey: EJC.publicKey }); } catch(e) {}
+
+async function sendEmail(uName, uEmail, role, code) {
+  try {
+    await emailjs.send(EJC.serviceId, EJC.templateId, {
+      to_name:'CRS Admin', user_name:uName, user_email:uEmail,
+      role:role.toUpperCase(), code:code, from_name:'CRS IT Solutions Portal',
+    });
+    return true;
+  } catch(e) { return false; }
+}
+
+// ─── ADMIN CREDENTIALS ───────────────────────────────────
+const ADMIN_EMAIL  = 'admin@crsitsolutions.in';
+const ADMIN_EMAIL2 = 'crsitsolutions2@gmail.com';
+const ADMIN_PASS   = 'CRS@Admin123';
+
+// ─── STATE ───────────────────────────────────────────────
+var CU = null, PVI = null, DPI = null, RPI = null, LCC = '', LRC = '';
+
+// ─── AUTH ─────────────────────────────────────────────────
+async function doLogin() {
+  var em  = gVal('login-email').trim().toLowerCase();
+  var pw  = gVal('login-pass');
+  var err = gEl('login-err');
+  err.classList.remove('show');
+
+  if (!em) { showErr(err,'Please enter your email address.'); return; }
+  if (!pw) { showErr(err,'Please enter your password.'); return; }
+
+  var btn = gEl('login-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
+
+  try {
+    // ── ADMIN LOGIN (always works — hardcoded) ──
+    var isAdmin = (em === ADMIN_EMAIL.toLowerCase() || em === ADMIN_EMAIL2.toLowerCase()) && pw === ADMIN_PASS;
+    if (isAdmin) {
+      CU = { role:'admin', name:'Admin', email:em };
+      if (JB_READY) {
+        showLoader('Loading data…');
+        await CloudDB.fetchAll();
+        hideLoader();
+      }
+      Session.set(CU); loadDash(CU); return;
+    }
+
+    // ── EMPLOYEE / CLIENT LOGIN (requires cloud) ──
+    if (!JB_READY) {
+      showErr(err, '⚠️ Cross-device login not set up. Contact admin.');
+      return;
+    }
+
+    showLoader('Connecting to cloud…');
+    var data = await CloudDB.fetchAll();
+    hideLoader();
+
+    if (!data) {
+      showErr(err, '❌ Cannot reach database. Check your internet and try again.');
+      return;
+    }
+
+    var users = S.get('crs_users') || [];
+    var u = users.find(function(x){ return x.email.toLowerCase() === em; });
+
+    if (!u) {
+      showErr(err, '❌ No account found for "' + em + '". Ask admin to create your account.');
+      return;
+    }
+    if (!u.passSet) { PVI = u.id; showVerifyPanel(); return; }
+    if (u.pass !== pw) { showErr(err,'❌ Incorrect password. Please try again.'); return; }
+
+    CU = u; Session.set(u); loadDash(u);
+
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Login to Portal'; }
+  }
+}
+
+function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
+
+function showVerifyPanel() {
+  gEl('login-panel').style.display = 'none';
+  gEl('verify-panel').style.display = 'block';
+  gEl('verify-code').value = '';
+  gEl('new-pass').value = '';
+  gEl('new-pass2').value = '';
+  gEl('verify-err').classList.remove('show');
+}
+
+function cancelV() {
+  PVI = null;
+  gEl('login-panel').style.display = 'block';
+  gEl('verify-panel').style.display = 'none';
+}
+
+function doVerify() {
+  var code=gVal('verify-code').trim(), pw=gVal('new-pass'), pw2=gVal('new-pass2');
+  var err=gEl('verify-err'); err.classList.remove('show');
+  if (!code)        { showErr(err,'Enter the verification code.'); return; }
+  if (!pw)          { showErr(err,'Enter a new password.'); return; }
+  if (pw.length<6)  { showErr(err,'Password must be at least 6 characters.'); return; }
+  if (pw!==pw2)     { showErr(err,'Passwords do not match.'); return; }
+  var users = S.get('crs_users')||[];
+  var idx = users.findIndex(function(u){ return u.id===PVI; });
+  if (idx===-1)                          { showErr(err,'User not found. Contact admin.'); return; }
+  if (users[idx].verifyCode !== code)    { showErr(err,'Incorrect verification code.'); return; }
+  users[idx].pass=pw; users[idx].passSet=true; users[idx].verifyCode=null;
+  S.set('crs_users', users);
+  CU = users[idx]; Session.set(CU);
+  toast('✅ Account activated! Welcome.','success'); loadDash(CU);
+}
+
+function doLogout() {
+  CU = null; Session.clear();
+  hideChatFab(); stopChatPoll(); ADM_ACTIVE_CHAT_UID = null;
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  gEl('page-auth').classList.add('active');
+  gEl('login-panel').style.display='block';
+  gEl('verify-panel').style.display='none';
+  gEl('login-email').value=''; gEl('login-pass').value='';
+  gEl('login-err').classList.remove('show');
+  var cb=gEl('cbox'); if(cb) cb.style.display='none';
+}
+
+// ─── LOAD DASHBOARD ──────────────────────────────────────
+function loadDash(u) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var today=new Date().toISOString().split('T')[0];
+  if (u.role==='admin') {
+    gEl('page-admin').classList.add('active');
+    rAS(); renderUT(); rABL(); rADU(); rARec(); renderProfilesList();
+    hideChatFab();
+    heartbeat(); startChatPoll();
+  } else if (u.role==='employee') {
+    gEl('page-employee').classList.add('active');
+    gEl('ename').textContent=u.name; gEl('ewn').textContent=u.name.split(' ')[0];
+    if (u.photo) gEl('eav').innerHTML='<img src="'+u.photo+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+    else gEl('eav').textContent=u.name[0].toUpperCase();
+    gEl('bd').value=today; gEl('dd').value=today;
+    rES(); rndBL(); rndDU(); rERec();
+    showChatFab(); updateUserChatBadge(); heartbeat(); startChatPoll();
+  } else {
+    gEl('page-client').classList.add('active');
+    gEl('cname').textContent=u.name; gEl('cwn').textContent=u.name.split(' ')[0];
+    gEl('cav').textContent=u.name[0].toUpperCase();
+    rCS(); rndCBL(); rndCDU(); rCRec();
+    showChatFab(); updateUserChatBadge(); heartbeat(); startChatPoll();
+  }
+}
+
+// ─── ADMIN: CREATE USER ──────────────────────────────────
+function toggleNU() {
+  var r=gVal('nr');
+  gEl('nd-g').style.display=r==='employee'?'block':'none';
+  gEl('nc-g').style.display=r==='client'?'block':'none';
+}
+function genPass() {
+  var chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789@#!';
+  var p=''; for(var i=0;i<10;i++) p+=chars[Math.floor(Math.random()*chars.length)];
+  gEl('nu-pass').value=p; gEl('nu-pass').type='text';
+}
+async function createUser() {
+  var nm=gVal('nn').trim(), em=gVal('ne').trim().toLowerCase(),
+      rl=gVal('nr'), dpt=gVal('nd'), co=gVal('nc').trim(), pw=gVal('nu-pass').trim();
+  var err=gEl('nuerr'); err.style.display='none';
+  if (!nm)         { err.textContent='Please enter Full Name.';      err.style.display='block'; return; }
+  if (!em)         { err.textContent='Please enter Email Address.';  err.style.display='block'; return; }
+  if (!rl)         { err.textContent='Please select a Role.';        err.style.display='block'; return; }
+  if (!pw)         { err.textContent='Please set a Password.';       err.style.display='block'; return; }
+  if (pw.length<4) { err.textContent='Password must be 4+ chars.';  err.style.display='block'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent='Enter a valid email.'; err.style.display='block'; return; }
+  var users=S.get('crs_users')||[];
+  if (users.find(function(u){ return u.email.toLowerCase()===em; })) { err.textContent='Email already registered.'; err.style.display='block'; return; }
+  var nu={id:'u'+Date.now(),name:nm,email:em,role:rl,
+    dept:rl==='employee'?(dpt||''):'',company:rl==='client'?(co||''):'',
+    pass:pw,passSet:true,verifyCode:null,createdAt:new Date().toISOString()};
+  users.push(nu);
+
+  // Show saving indicator
+  gEl('estatus').textContent = JB_READY ? '⏳ Saving to cloud…' : '💾 Saving locally…';
+  gEl('ccode').innerHTML='Email: <b>'+esc(em)+'</b><br>Password: <b>'+esc(pw)+'</b>';
+  gEl('cfor').textContent=nm; gEl('cbox').style.display='block';
+  LCC='Email: '+em+'\nPassword: '+pw;
+
+  // IMMEDIATE push — no debounce for user creation
+  var ok = await S.setNow('crs_users', users);
+
+  if (JB_READY) {
+    gEl('estatus').innerHTML = ok
+      ? '✅ Saved to cloud — employee/client can now login from <strong>any device</strong>.'
+      : '⚠️ Cloud save failed. User saved locally only. Check your JSONBin API key.';
+    gEl('estatus').style.color = ok ? '#1B5E20' : '#D32F2F';
+  } else {
+    gEl('estatus').textContent = '✅ Account created (local only — configure JSONBin for cross-device login).';
+  }
+
+  gEl('nn').value=''; gEl('ne').value=''; gEl('nr').value='';
+  gEl('nd').value=''; gEl('nc').value=''; gEl('nu-pass').value=''; toggleNU();
+  rAS(); renderUT(); toast('✅ Account created for '+nm+'!','success');
+}
+function cpCode(){ navigator.clipboard.writeText(LCC).then(function(){ toast('Copied!','success'); }); }
+
+// ─── ADMIN: DELETE & RESET ───────────────────────────────
+function openDel(uid){
+  var users=S.get('crs_users')||[];
+  var u=users.find(function(x){ return x.id===uid; });
+  if(!u){ toast('User not found.','error'); return; }
+  DPI=uid; gEl('dn2').textContent=u.name+' ('+u.email+')'; gEl('dm2').classList.add('show');
+}
+async function confDel(){
+  if(!DPI) return;
+  var users=(S.get('crs_users')||[]).filter(function(u){ return u.id!==DPI; });
+  DPI=null; gEl('dm2').classList.remove('show');
+  await S.setNow('crs_users',users);
+  rAS(); renderUT(); toast('User deleted.','success');
+}
+function openReset(uid){
+  var users=S.get('crs_users')||[];
+  var u=users.find(function(x){ return x.id===uid; });
+  if(!u) return; RPI=uid;
+  gEl('rn2').textContent=u.name+' ('+u.email+')';
+  gEl('rcbx').style.display='none'; gEl('rcs').textContent='';
+  gEl('rm2').classList.add('show');
+}
+async function confReset(){
+  var users=S.get('crs_users')||[];
+  var idx=users.findIndex(function(u){ return u.id===RPI; }); if(idx===-1) return;
+  var code=gc(); LRC=code;
+  users[idx].verifyCode=code; users[idx].passSet=false; users[idx].pass=null;
+  await S.setNow('crs_users',users);
+  gEl('rcv').textContent=code; gEl('rcbx').style.display='block';
+  renderUT(); toast('New reset code generated!','success');
+  var ok=await sendEmail(users[idx].name,users[idx].email,users[idx].role,code);
+  gEl('rcs').textContent=ok?'✅ Sent to admin email.':'⚠️ EmailJS not set up — share code manually.';
+}
+function cpRC(){ navigator.clipboard.writeText(LRC).then(function(){ toast('Code copied!','success'); }); }
+function cm(mid){ gEl(mid).classList.remove('show'); }
+
+// ─── ADMIN STATS & TABLES ────────────────────────────────
+function rAS(){
+  var u=S.get('crs_users')||[],bl=S.get('crs_backlinks')||[],du=S.get('crs_dayupdates')||[];
+  gEl('as-e').textContent=u.filter(function(x){ return x.role==='employee'; }).length;
+  gEl('as-c').textContent=u.filter(function(x){ return x.role==='client'; }).length;
+  gEl('as-bl').textContent=bl.length; gEl('as-du').textContent=du.length; gEl('ub').textContent=u.length;
+}
+function renderUT(){
+  var fc=(gVal('uf')||'').toLowerCase(), rf=gVal('urf')||'';
+  var us=(S.get('crs_users')||[])
+    .filter(function(u){ return !fc||u.name.toLowerCase().includes(fc)||u.email.toLowerCase().includes(fc); })
+    .filter(function(u){ return !rf||u.role===rf; })
+    .sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); });
+  var w=gEl('utw');
+  if(!us.length){ w.innerHTML=es('No users yet.','👥'); return; }
+  var rows=us.map(function(u,i){
+    var rL=u.role==='employee'?'👷 Employee':'🏢 Client';
+    var rC=u.role==='employee'?'employee':'client';
+    return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(u.name)+'</strong></td>'+
+      '<td style="font-size:.77rem">'+esc(u.email)+'</td>'+
+      '<td><span class="bx '+rC+'">'+rL+'</span></td>'+
+      '<td style="font-size:.77rem">'+esc(u.dept||u.company||'—')+'</td>'+
+      '<td style="font-size:.77rem;font-family:monospace">'+esc(u.pass||'—')+'</td>'+
+      '<td>'+(u.passSet?'<span class="bx done">✅ Active</span>':'<span class="bx pending">⏳ Pending</span>')+'</td>'+
+      '<td style="display:flex;gap:5px;flex-wrap:wrap">'+
+        '<button class="bgrn" data-uid="'+u.id+'" onclick="openReset(this.getAttribute(\'data-uid\'))">'+
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Reset</button>'+
+        '<button class="bdel" data-uid="'+u.id+'" onclick="openDel(this.getAttribute(\'data-uid\'))">'+
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Delete</button>'+
+      '</td></tr>';
+  }).join('');
+  w.innerHTML='<div style="overflow-x:auto"><table class="dt"><thead><tr>'+
+    '<th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Dept/Co</th><th>Password</th><th>Status</th><th>Actions</th>'+
+    '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function rABL(){ var d=(S.get('crs_backlinks')||[]).sort(function(a,b){return b.ts-a.ts;}); gEl('abl').innerHTML=d.length?tBL(d,true):es('No backlinks yet','🔗'); }
+function rADU(){ var d=(S.get('crs_dayupdates')||[]).sort(function(a,b){return b.ts-a.ts;}); gEl('adu').innerHTML=d.length?tDU(d,true):es('No updates yet','📅'); }
+function rARec(){
+  var bl=(S.get('crs_backlinks')||[]).sort(function(a,b){return b.ts-a.ts;}).slice(0,3);
+  var du=(S.get('crs_dayupdates')||[]).sort(function(a,b){return b.ts-a.ts;}).slice(0,3);
+  var all=[].concat(
+    bl.map(function(b){return{i:'🔗',l:'Backlink: '+(b.title||b.source),s:b.empName+' → '+b.client,d:b.date,ts:b.ts};}),
+    du.map(function(d){return{i:'📅',l:'Day Update',s:d.empName+' → '+d.client,d:d.date,ts:d.ts};})
+  ).sort(function(a,b){return b.ts-a.ts;}).slice(0,5);
+  gEl('adm-rec').innerHTML=all.length?all.map(function(c){
+    return '<div style="display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--lgrey)">'+
+      '<div style="font-size:1.25rem">'+c.i+'</div>'+
+      '<div style="flex:1"><div style="font-weight:600;font-size:.83rem;color:var(--navy)">'+esc(c.l)+'</div>'+
+      '<div style="font-size:.74rem;color:var(--grey)">'+esc(c.s)+'</div></div>'+
+      '<div style="font-size:.72rem;color:var(--grey);flex-shrink:0">'+c.d+'</div></div>';
+  }).join(''):es('No activity yet','📋');
+}
+function switchAT(t,el){
+  document.querySelectorAll('#adm-panel-rpts .itab').forEach(function(x){x.classList.remove('active');}); el.classList.add('active');
+  gEl('abl').style.display=t==='bl'?'block':'none'; gEl('adu').style.display=t==='du'?'block':'none';
+  if(t==='bl') rABL(); else rADU();
+}
+
+// ─── EMPLOYEE ────────────────────────────────────────────
+function rES(){
+  if(!CU) return;
+  var bl=(S.get('crs_backlinks')||[]).filter(function(b){return b.empId===CU.id;});
+  var du=(S.get('crs_dayupdates')||[]).filter(function(d){return d.empId===CU.id;});
+  var today=new Date().toISOString().split('T')[0];
+  var cl=new Set([].concat(bl.map(function(b){return b.client;}),du.map(function(d){return d.client;})));
+  gEl('ebl').textContent=bl.length; gEl('edu').textContent=du.length;
+  gEl('etd').textContent=du.filter(function(d){return d.date===today;}).length;
+  gEl('ecl').textContent=cl.size; gEl('blb').textContent=bl.length; gEl('dub').textContent=du.length;
+}
+function subBL(){
+  var cl=gVal('bc').trim(),dt=gVal('bd'),title=gVal('btitle').trim(),
+      sr=gVal('bsrc').trim(),tg=gVal('btgt').trim(),prof=gVal('bprofile').trim(),
+      stat=gVal('bstatus'),nt=gVal('bnt').trim();
+  if(!cl||!dt||!title||!sr||!tg){ toast('Fill all required fields.','error'); return; }
+  var bl=S.get('crs_backlinks')||[];
+  bl.push({id:'bl'+Date.now(),empId:CU.id,empName:CU.name,client:cl,date:dt,
+    title:title,source:sr,target:tg,profile:prof,status:stat,notes:nt,ts:Date.now()});
+  S.set('crs_backlinks',bl); clrBL(); rES(); rndBL(); rERec(); toast('✅ Backlink submitted!','success');
+}
+function clrBL(){['bc','btitle','bsrc','btgt','bprofile','bnt'].forEach(function(x){gEl(x).value='';});gEl('bstatus').value='live';gEl('bd').value=new Date().toISOString().split('T')[0];}
+function rndBL(){
+  if(!CU) return;
+  var fc=(gVal('bfc')||'').toLowerCase(),fd=gVal('bfd')||'';
+  var d=(S.get('crs_backlinks')||[]).filter(function(b){return b.empId===CU.id;})
+    .filter(function(b){return !fc||b.client.toLowerCase().includes(fc);})
+    .filter(function(b){return !fd||b.date===fd;}).sort(function(a,b){return b.ts-a.ts;});
+  gEl('blw').innerHTML=d.length?tBL(d):es('No backlinks yet','🔗');
+}
+function subDU(){
+  var cl=gVal('dc').trim(),dt=gVal('dd'),dn=gVal('dn').trim(),dp=gVal('dp').trim(),
+      di=gVal('di').trim(),dh=gVal('dh'),ds=gVal('ds');
+  if(!cl||!dt||!dn){ toast('Fill required fields.','error'); return; }
+  var du=S.get('crs_dayupdates')||[];
+  du.push({id:'du'+Date.now(),empId:CU.id,empName:CU.name,client:cl,date:dt,
+    done:dn,pending:dp,issues:di,hours:dh?parseFloat(dh):null,status:ds,ts:Date.now()});
+  S.set('crs_dayupdates',du); clrDU(); rES(); rndDU(); rERec(); toast('✅ Day update submitted!','success');
+}
+function clrDU(){['dc','dn','dp','di','dh'].forEach(function(x){gEl(x).value='';});gEl('ds').value='done';gEl('dd').value=new Date().toISOString().split('T')[0];}
+function rndDU(){
+  if(!CU) return;
+  var fc=(gVal('dfc')||'').toLowerCase(),fd=gVal('dfd')||'',fs=gVal('dfs')||'';
+  var d=(S.get('crs_dayupdates')||[]).filter(function(x){return x.empId===CU.id;})
+    .filter(function(x){return !fc||x.client.toLowerCase().includes(fc);})
+    .filter(function(x){return !fd||x.date===fd;})
+    .filter(function(x){return !fs||x.status===fs;}).sort(function(a,b){return b.ts-a.ts;});
+  gEl('duw').innerHTML=d.length?tDU(d):es('No updates yet','📅');
+}
+function rERec(){
+  if(!CU) return;
+  var bl=(S.get('crs_backlinks')||[]).filter(function(b){return b.empId===CU.id;}).sort(function(a,b){return b.ts-a.ts;}).slice(0,3);
+  var du=(S.get('crs_dayupdates')||[]).filter(function(d){return d.empId===CU.id;}).sort(function(a,b){return b.ts-a.ts;}).slice(0,3);
+  var all=[].concat(
+    bl.map(function(b){return{i:'🔗',l:'Backlink: '+(b.title||b.source),c:b.client,d:b.date,ts:b.ts};}),
+    du.map(function(d){return{i:'📅',l:'Day Update',c:d.client,d:d.date,ts:d.ts};})
+  ).sort(function(a,b){return b.ts-a.ts;}).slice(0,5);
+  gEl('erec').innerHTML=all.length?
+    '<table class="dt"><thead><tr><th>Type</th><th>Client</th><th>Details</th><th>Date</th></tr></thead><tbody>'+
+    all.map(function(c){return '<tr><td><span class="bx '+(c.i==='🔗'?'review':'done')+'">'+c.i+'</span></td><td>'+esc(c.c)+'</td><td>'+esc(c.l)+'</td><td>'+c.d+'</td></tr>';}).join('')+
+    '</tbody></table>':es('No submissions yet','📋');
+}
+function swHT(t,el){
+  document.querySelectorAll('#emp-panel-hist .itab').forEach(function(x){x.classList.remove('active');}); el.classList.add('active');
+  gEl('hbl').style.display=t==='bl'?'block':'none'; gEl('hdu').style.display=t==='du'?'block':'none';
+  if(t==='bl'){var d=(S.get('crs_backlinks')||[]).filter(function(b){return b.empId===(CU&&CU.id);}).sort(function(a,b){return b.ts-a.ts;});gEl('hbl').innerHTML=d.length?tBL(d):es('No backlinks yet','🔗');}
+  else{var d2=(S.get('crs_dayupdates')||[]).filter(function(x){return x.empId===(CU&&CU.id);}).sort(function(a,b){return b.ts-a.ts;});gEl('hdu').innerHTML=d2.length?tDU(d2):es('No updates yet','📅');}
+}
+
+// ─── CLIENT ──────────────────────────────────────────────
+function gCD(){
+  if(!CU) return{bl:[],du:[]};
+  var cn=(CU.company||CU.name).toLowerCase();
+  return{
+    bl:(S.get('crs_backlinks')||[]).filter(function(b){return b.client.toLowerCase()===cn;}).sort(function(a,b){return b.ts-a.ts;}),
+    du:(S.get('crs_dayupdates')||[]).filter(function(d){return d.client.toLowerCase()===cn;}).sort(function(a,b){return b.ts-a.ts;})
+  };
+}
+function rCS(){
+  var r=gCD(),bl=r.bl,du=r.du;
+  gEl('cbl').textContent=bl.length; gEl('cdu').textContent=du.length;
+  gEl('cda').textContent='—'; gEl('cdays').textContent=new Set(du.map(function(d){return d.date;})).size;
+}
+function rndCBL(){
+  var r=gCD(),fd=gVal('cbfd')||'',ft=gVal('cbft')||'';
+  var d=r.bl.filter(function(b){return !fd||b.date===fd;}).filter(function(b){return !ft||b.status===ft;});
+  gEl('cblw').innerHTML=d.length?tCBL(d):es('No backlinks found yet.','🔗');
+}
+function rndCDU(){
+  var r=gCD(),fd=gVal('cdfd')||'',fs=gVal('cdfs')||'';
+  var d=r.du.filter(function(x){return !fd||x.date===fd;}).filter(function(x){return !fs||x.status===fs;});
+  gEl('cduw').innerHTML=d.length?tCDU(d):es('No updates yet.','📅');
+}
+function rCRec(){
+  var r=gCD(),bl=r.bl,du=r.du;
+  var all=[].concat(
+    bl.slice(0,3).map(function(b){return{i:'🔗',l:'Backlink: '+(b.title||b.source),s:(b.source||'').substring(0,50),d:b.date,ts:b.ts};}),
+    du.slice(0,3).map(function(d){return{i:'📅',l:'Day Update',s:(d.done||'').substring(0,55),d:d.date,ts:d.ts};})
+  ).sort(function(a,b){return b.ts-a.ts;}).slice(0,5);
+  gEl('crec').innerHTML=all.length?all.map(function(c){
+    return '<div style="display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--lgrey)">'+
+      '<div style="font-size:1.25rem">'+c.i+'</div>'+
+      '<div style="flex:1"><div style="font-weight:600;font-size:.83rem;color:var(--navy)">'+esc(c.l)+'</div>'+
+      '<div style="font-size:.74rem;color:var(--grey)">'+esc(c.s)+'</div></div>'+
+      '<div style="font-size:.72rem;color:var(--grey);flex-shrink:0">'+c.d+'</div></div>';
+  }).join(''):es('No activity yet.','📋');
+}
+
+// ─── TABLE BUILDERS ──────────────────────────────────────
+function tBL(d,se){
+  var isAdmin=se===true;
+  var head='<th>#</th>'+(isAdmin?'<th>Employee</th>':'')+'<th>Client</th><th>Date</th><th>Title</th><th>Page Linked</th><th>Webpage</th><th>Profile</th><th>Status</th><th>Notes</th>'+(isAdmin?'<th>Del</th>':'');
+  var rows=d.map(function(b,i){
+    var del=isAdmin?'<td><button class="bdel" style="font-size:.72rem;padding:4px 9px" data-rid="'+b.id+'" onclick="delReport(\'bl\',this.getAttribute(\'data-rid\'))">Del</button></td>':'';
+    return '<tr><td>'+(i+1)+'</td>'+(isAdmin?'<td style="font-size:.76rem">'+esc(b.empName)+'</td>':'')+
+      '<td><strong>'+esc(b.client)+'</strong></td><td>'+b.date+'</td>'+
+      '<td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(b.title)+'">'+esc(b.title||'—')+'</td>'+
+      '<td class="lc"><a href="'+esc(b.source)+'" target="_blank">'+esc(b.source)+'</a></td>'+
+      '<td class="lc"><a href="'+esc(b.target)+'" target="_blank">'+esc(b.target)+'</a></td>'+
+      '<td class="lc">'+(b.profile?'<a href="'+esc(b.profile)+'" target="_blank">'+esc(b.profile)+'</a>':'—')+'</td>'+
+      '<td><span class="bx '+(b.status==='live'?'done':'pending')+'">'+(b.status==='live'?'🟢 Live':'🟡 Pending')+'</span></td>'+
+      '<td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(b.notes)+'">'+esc(b.notes||'—')+'</td>'+del+'</tr>';
+  }).join('');
+  return '<div style="overflow-x:auto"><table class="dt"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function tDU(d,se){
+  var isAdmin=se===true;
+  var head='<th>#</th>'+(isAdmin?'<th>Employee</th>':'')+'<th>Client</th><th>Date</th><th>Done</th><th>Pending</th><th>Hours</th><th>Status</th>'+(isAdmin?'<th>Del</th>':'');
+  var rows=d.map(function(x,i){
+    var del=isAdmin?'<td><button class="bdel" style="font-size:.72rem;padding:4px 9px" data-rid="'+x.id+'" onclick="delReport(\'du\',this.getAttribute(\'data-rid\'))">Del</button></td>':'';
+    return '<tr><td>'+(i+1)+'</td>'+(isAdmin?'<td style="font-size:.76rem">'+esc(x.empName)+'</td>':'')+
+      '<td><strong>'+esc(x.client)+'</strong></td><td>'+x.date+'</td>'+
+      '<td style="max-width:180px;white-space:pre-wrap;font-size:.76rem">'+esc(x.done)+'</td>'+
+      '<td style="max-width:130px;white-space:pre-wrap;font-size:.76rem;color:var(--grey)">'+esc(x.pending||'—')+'</td>'+
+      '<td>'+(x.hours!=null?x.hours+'h':'—')+'</td>'+
+      '<td><span class="bx '+x.status+'">'+(x.status==='done'?'✅ Done':x.status==='pending'?'⏳ In Progress':'🔍 Review')+'</span></td>'+del+'</tr>';
+  }).join('');
+  return '<div style="overflow-x:auto"><table class="dt"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function tCBL(d){
+  var rows=d.map(function(b,i){return '<tr><td>'+(i+1)+'</td><td>'+b.date+'</td>'+
+    '<td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(b.title||'—')+'</td>'+
+    '<td class="lc"><a href="'+esc(b.source)+'" target="_blank">'+esc(b.source)+'</a></td>'+
+    '<td class="lc"><a href="'+esc(b.target)+'" target="_blank">'+esc(b.target)+'</a></td>'+
+    '<td class="lc">'+(b.profile?'<a href="'+esc(b.profile)+'" target="_blank">'+esc(b.profile)+'</a>':'—')+'</td>'+
+    '<td><span class="bx '+(b.status==='live'?'done':'pending')+'">'+(b.status==='live'?'🟢 Live':'🟡 Pending')+'</span></td></tr>';}).join('');
+  return '<div style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Date</th><th>Title</th><th>Page Linked</th><th>Webpage</th><th>Profile</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function tCDU(d){
+  var rows=d.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+x.date+'</td>'+
+    '<td style="max-width:220px;white-space:pre-wrap;font-size:.77rem">'+esc(x.done)+'</td>'+
+    '<td style="max-width:160px;white-space:pre-wrap;font-size:.77rem;color:var(--grey)">'+esc(x.pending||'—')+'</td>'+
+    '<td>'+(x.hours!=null?x.hours+'h':'—')+'</td>'+
+    '<td><span class="bx '+x.status+'">'+(x.status==='done'?'✅ Done':x.status==='pending'?'⏳ In Progress':'🔍 Review')+'</span></td></tr>';}).join('');
+  return '<div style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Date</th><th>Work Done</th><th>Pending</th><th>Hours</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+// ─── PANEL SWITCHER ──────────────────────────────────────
+function sp(px,nm,el){
+  document.querySelectorAll('[id^="'+px+'-panel-"]').forEach(function(p){p.classList.remove('active');});
+  gEl(px+'-panel-'+nm).classList.add('active');
+  if(el){document.querySelectorAll('.si').forEach(function(s){s.classList.remove('active');});el.classList.add('active');}
+  if(nm==='rpts')    {rABL();rADU();}
+  if(nm==='users')   renderUT();
+  if(nm==='profiles') renderProfilesList();
+  if(nm==='otp')     {populateOTPSelect();renderOTPTable();}
+  if(nm==='bl')      rndBL();
+  if(nm==='du')      rndDU();
+  if(nm==='hist')    {var d=(S.get('crs_backlinks')||[]).filter(function(b){return b.empId===(CU&&CU.id);}).sort(function(a,b){return b.ts-a.ts;});gEl('hbl').innerHTML=d.length?tBL(d):es('No backlinks yet','🔗');}
+  if(nm==='cbl')     rndCBL();
+  if(nm==='cdu')     rndCDU();
+  if(nm==='chat')    { loadAdmChat(); }
+}
+
+// ─── DELETE REPORT ───────────────────────────────────────
+function delReport(type,rid){
+  if(!confirm('Delete this entry? Cannot be undone.')) return;
+  var key=type==='bl'?'crs_backlinks':'crs_dayupdates';
+  var data=(S.get(key)||[]).filter(function(r){return r.id!==rid;});
+  S.set(key,data); rAS(); if(type==='bl')rABL();else rADU(); toast('Deleted.','success');
+}
+
+// ─── ADMIN PROFILES ──────────────────────────────────────
+function renderProfilesList(){
+  var fc=(gEl('prf-filter')?gEl('prf-filter').value:'').toLowerCase();
+  var rf=gEl('prf-role-filter')?gEl('prf-role-filter').value:'';
+  var users=(S.get('crs_users')||[])
+    .filter(function(u){return !fc||u.name.toLowerCase().includes(fc)||u.email.toLowerCase().includes(fc);})
+    .filter(function(u){return !rf||u.role===rf;});
+  var wrap=gEl('profiles-list');
+  if(!users.length){wrap.innerHTML=es('No users found.','👤');return;}
+  wrap.innerHTML=users.map(function(u){
+    var bls=(S.get('crs_backlinks')||[]).filter(function(b){return b.empId===u.id;}).length;
+    var dus=(S.get('crs_dayupdates')||[]).filter(function(d){return d.empId===u.id;}).length;
+    var av=u.photo?'<img src="'+u.photo+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">':'<span style="font-size:1.4rem;font-weight:800;color:var(--accent)">'+((u.name||'?')[0].toUpperCase())+'</span>';
+    return '<div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">'+
+      '<div style="width:64px;height:64px;border-radius:50%;background:var(--pale2);border:2px solid var(--pale);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden">'+av+'</div>'+
+      '<div style="flex:1;min-width:180px"><div style="font-family:\'Sora\',sans-serif;font-weight:700;font-size:1rem;color:var(--navy)">'+esc(u.name)+'</div>'+
+      '<div style="font-size:.78rem;color:var(--grey)">'+esc(u.email)+'</div>'+
+      '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">'+
+        '<span class="bx '+(u.role==='employee'?'employee':'client')+'">'+(u.role==='employee'?'👷 Employee':'🏢 Client')+'</span>'+
+        (u.dept?'<span class="bx review" style="background:var(--pale2);color:var(--navy)">'+esc(u.dept)+'</span>':'')+
+        (u.company?'<span class="bx review" style="background:var(--pale2);color:var(--navy)">'+esc(u.company)+'</span>':'')+
+        (u.passSet?'<span class="bx done">✅ Active</span>':'<span class="bx pending">⏳ Pending</span>')+
+      '</div></div>'+
+      (u.role==='employee'?'<div style="display:flex;gap:18px;text-align:center;flex-shrink:0">'+
+        '<div><div style="font-family:\'Sora\',sans-serif;font-size:1.4rem;font-weight:800;color:var(--navy)">'+bls+'</div><div style="font-size:.67rem;color:var(--grey);font-weight:600">Backlinks</div></div>'+
+        '<div><div style="font-family:\'Sora\',sans-serif;font-size:1.4rem;font-weight:800;color:var(--navy)">'+dus+'</div><div style="font-size:.67rem;color:var(--grey);font-weight:600">Updates</div></div></div>':'')+
+    '</div>'+
+    (u.phone||u.title||u.bio?'<div style="border-top:1px solid var(--lgrey);margin-top:14px;padding-top:12px;display:flex;gap:22px;flex-wrap:wrap">'+
+      (u.phone?'<div style="font-size:.78rem"><span style="font-weight:700;color:var(--navy)">📞 </span>'+esc(u.phone)+'</div>':'')+
+      (u.title?'<div style="font-size:.78rem"><span style="font-weight:700;color:var(--navy)">💼 </span>'+esc(u.title)+'</div>':'')+
+      (u.bio?'<div style="font-size:.78rem;width:100%"><span style="font-weight:700;color:var(--navy)">📝 </span>'+esc(u.bio)+'</div>':'')+
+    '</div>':'')+
+    '</div>';
+  }).join('');
+}
+
+// ─── OTP ─────────────────────────────────────────────────
+var lastOTP='';
+function populateOTPSelect(){
+  var sel=gEl('otp-user-sel');
+  var users=(S.get('crs_users')||[]).sort(function(a,b){return a.name.localeCompare(b.name);});
+  sel.innerHTML='<option value="">— Select a user —</option>';
+  users.forEach(function(u){var opt=document.createElement('option');opt.value=u.id;opt.textContent=u.name+' ('+u.email+') — '+u.role;sel.appendChild(opt);});
+}
+async function genOTP(){
+  var uid=gVal('otp-user-sel'); if(!uid){toast('Select a user first.','error');return;}
+  var users=S.get('crs_users')||[];
+  var idx=users.findIndex(function(u){return u.id===uid;}); if(idx===-1){toast('User not found.','error');return;}
+  var code=gc(); lastOTP=code;
+  users[idx].verifyCode=code; users[idx].passSet=false; users[idx].pass=null;
+  S.set('crs_users',users);
+  gEl('otp-code-display').textContent=code;
+  gEl('otp-for-display').textContent='For: '+users[idx].name+' ('+users[idx].email+')';
+  gEl('otp-result').style.display='block';
+  renderOTPTable(); renderUT();
+  var ok=await sendEmail(users[idx].name,users[idx].email,users[idx].role,code);
+  gEl('otp-status').textContent=ok?'✅ OTP sent to admin email.':'⚠️ EmailJS not set up — copy code manually.';
+  toast('OTP generated for '+users[idx].name,'success');
+}
+function cpOTP(){navigator.clipboard.writeText(lastOTP).then(function(){toast('Copied!','success');});}
+function renderOTPTable(){
+  var users=(S.get('crs_users')||[]).filter(function(u){return u.verifyCode&&!u.passSet;});
+  var wrap=gEl('otp-table');
+  if(!users.length){wrap.innerHTML=es('No pending OTPs.','🔐');return;}
+  var rows=users.map(function(u,i){return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(u.name)+'</strong></td><td style="font-size:.77rem">'+esc(u.email)+'</td>'+
+    '<td><span class="bx '+(u.role==='employee'?'employee':'client')+'">'+u.role+'</span></td>'+
+    '<td style="font-family:monospace;font-size:1.1rem;font-weight:700;color:var(--navy);letter-spacing:.15em">'+esc(u.verifyCode)+'</td>'+
+    '<td><span class="bx pending">⏳ Pending</span></td>'+
+    '<td><button class="bgrn" style="font-size:.72rem;padding:4px 9px" data-uid="'+u.id+'" onclick="resendOTP(this.getAttribute(\'data-uid\'))">Resend</button></td></tr>';}).join('');
+  wrap.innerHTML='<div style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>OTP Code</th><th>Status</th><th>Action</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+async function resendOTP(uid){
+  var u=(S.get('crs_users')||[]).find(function(x){return x.id===uid;});
+  if(!u||!u.verifyCode) return;
+  var ok=await sendEmail(u.name,u.email,u.role,u.verifyCode);
+  toast(ok?'✅ OTP resent.':'⚠️ Could not send — copy manually.',ok?'success':'error');
+}
+
+// ─── EMPLOYEE PROFILE ────────────────────────────────────
+function loadProfilePanel(){
+  if(!CU) return;
+  var users=S.get('crs_users')||[]; var u=users.find(function(x){return x.id===CU.id;})||CU;
+  gEl('prof-display-name').textContent=u.name||'';
+  gEl('prof-display-email').textContent=u.email||'';
+  gEl('prof-display-dept').textContent=u.title?(u.dept||'')+(u.dept&&u.title?' · ':'')+u.title:(u.dept||'No department set');
+  gEl('prof-avatar-initials').textContent=(u.name||'E')[0].toUpperCase();
+  var img=gEl('prof-avatar-img');
+  if(u.photo){img.src=u.photo;img.style.display='block';gEl('prof-avatar-initials').style.display='none';}
+  else{img.style.display='none';gEl('prof-avatar-initials').style.display='block';}
+  var topAv=gEl('eav');
+  if(u.photo) topAv.innerHTML='<img src="'+u.photo+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+  else topAv.textContent=(u.name||'E')[0].toUpperCase();
+  gEl('prof-name').value=u.name||''; gEl('prof-phone').value=u.phone||'';
+  gEl('prof-title').value=u.title||''; gEl('prof-bio').value=u.bio||'';
+  if(u.dept) gEl('prof-dept').value=u.dept;
+  ['pass-cur','pass-new','pass-con'].forEach(function(x){gEl(x).value='';});
+  gEl('pass-err').classList.remove('show'); gEl('pass-ok').style.display='none';
+  gEl('pass-bar').style.width='0'; gEl('pass-hint').textContent='';
+}
+function handlePhotoUpload(event){
+  var file=event.target.files[0]; if(!file) return;
+  if(file.size>2*1024*1024){toast('Image must be under 2MB.','error');return;}
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var dataUrl=e.target.result;
+    var users=S.get('crs_users')||[]; var idx=users.findIndex(function(x){return x.id===CU.id;});
+    if(idx!==-1){users[idx].photo=dataUrl;S.set('crs_users',users);CU.photo=dataUrl;Session.set(CU);}
+    var img=gEl('prof-avatar-img'); img.src=dataUrl;img.style.display='block';gEl('prof-avatar-initials').style.display='none';
+    gEl('eav').innerHTML='<img src="'+dataUrl+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+    toast('✅ Photo updated!','success');
+  };
+  reader.readAsDataURL(file);
+}
+function saveProfile(){
+  var name=gVal('prof-name').trim(),phone=gVal('prof-phone').trim(),
+      dept=gVal('prof-dept'),title=gVal('prof-title').trim(),bio=gVal('prof-bio').trim();
+  if(!name){toast('Name cannot be empty.','error');return;}
+  var users=S.get('crs_users')||[]; var idx=users.findIndex(function(x){return x.id===CU.id;});
+  if(idx!==-1){users[idx].name=name;users[idx].phone=phone;users[idx].dept=dept;users[idx].title=title;users[idx].bio=bio;S.set('crs_users',users);CU.name=name;CU.dept=dept;CU.title=title;Session.set(CU);}
+  gEl('ename').textContent=name; gEl('ewn').textContent=name.split(' ')[0];
+  if(!CU.photo) gEl('eav').textContent=name[0].toUpperCase();
+  loadProfilePanel(); toast('✅ Profile saved!','success');
+}
+function checkPassStrength(){
+  var pw=gVal('pass-new'),bar=gEl('pass-bar'),hint=gEl('pass-hint');
+  if(!pw){bar.style.width='0';bar.className='pass-strength';hint.textContent='';return;}
+  var strong=pw.length>=8&&/[A-Z]/.test(pw)&&/[0-9]/.test(pw)&&/[^A-Za-z0-9]/.test(pw);
+  var medium=pw.length>=6&&(/[A-Z]/.test(pw)||/[0-9]/.test(pw));
+  if(strong){bar.className='pass-strength strong';hint.textContent='Strong ✓';hint.style.color='#1B5E20';}
+  else if(medium){bar.className='pass-strength medium';hint.textContent='Medium';hint.style.color='#E65100';}
+  else{bar.className='pass-strength weak';hint.textContent='Weak — too short';hint.style.color='#D32F2F';}
+}
+function changePassword(){
+  var cur=gVal('pass-cur'),nw=gVal('pass-new'),con=gVal('pass-con');
+  var err=gEl('pass-err'),ok=gEl('pass-ok');
+  err.classList.remove('show');ok.style.display='none';
+  if(!cur){err.textContent='Enter current password.';err.classList.add('show');return;}
+  if(!nw){err.textContent='Enter new password.';err.classList.add('show');return;}
+  if(nw.length<6){err.textContent='Min 6 characters.';err.classList.add('show');return;}
+  if(nw!==con){err.textContent='Passwords do not match.';err.classList.add('show');return;}
+  var users=S.get('crs_users')||[]; var idx=users.findIndex(function(x){return x.id===CU.id;});
+  if(idx===-1){err.textContent='User not found.';err.classList.add('show');return;}
+  if(users[idx].pass!==cur){err.textContent='Current password incorrect.';err.classList.add('show');return;}
+  users[idx].pass=nw;S.set('crs_users',users);CU.pass=nw;Session.set(CU);
+  ['pass-cur','pass-new','pass-con'].forEach(function(x){gEl(x).value='';});
+  gEl('pass-bar').style.width='0';gEl('pass-hint').textContent='';
+  ok.style.display='block';toast('✅ Password changed!','success');
+}
+
+// ═══════════════════════════════════════════════════════
+// LIVE CHAT SYSTEM
+// Uses localStorage with polling (works without Firebase)
+// When Firebase is configured, add listeners for instant delivery
+// ═══════════════════════════════════════════════════════
+
+var CHAT_POLL_INTERVAL = null;   // polling timer
+var ADM_ACTIVE_CHAT_UID = null;  // which contact admin is viewing
+var CHAT_WINDOW_OPEN = false;
+var CHAT_LAST_READ = {};         // { roomId: timestamp } - last read time per room
+
+// ── HELPERS ───────────────────────────────────────────
+function chatRoomId(uid1, uid2) {
+  // Always admin + user — room id = user's id
+  return uid1 === 'admin' ? uid2 : uid1;
+}
+
+function getChatMsgs(roomId) {
+  return S.get('chat_' + roomId) || [];
+}
+
+function saveChatMsgs(roomId, msgs) {
+  S.set('chat_' + roomId, msgs);
+}
+
+function getLastRead(roomId) {
+  var data = S.get('chat_lastread') || {};
+  return data[roomId] || 0;
+}
+
+function setLastRead(roomId) {
+  var data = S.get('chat_lastread') || {};
+  data[roomId] = Date.now();
+  S.set('chat_lastread', data);
+}
+
+function unreadCount(roomId, isAdmin) {
+  var msgs = getChatMsgs(roomId);
+  var lr = getLastRead((isAdmin ? 'adm_' : 'usr_') + roomId);
+  return msgs.filter(function(m) {
+    return m.ts > lr && (isAdmin ? m.from !== 'admin' : m.from === 'admin');
+  }).length;
+}
+
+function totalUnreadForUser() {
+  if (!CU) return 0;
+  var msgs = getChatMsgs(CU.id);
+  var lr = getLastRead('usr_' + CU.id);
+  return msgs.filter(function(m){ return m.ts > lr && m.from === 'admin'; }).length;
+}
+
+function totalUnreadForAdmin() {
+  var users = S.get('crs_users') || [];
+  var total = 0;
+  users.forEach(function(u) {
+    var msgs = getChatMsgs(u.id);
+    var lr = getLastRead('adm_' + u.id);
+    total += msgs.filter(function(m){ return m.ts > lr && m.from !== 'admin'; }).length;
+  });
+  return total;
+}
+
+function fmtTime(ts) {
+  var d = new Date(ts);
+  var h = d.getHours(), m = d.getMinutes();
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return h + ':' + (m < 10 ? '0'+m : m) + ' ' + ampm;
+}
+
+function fmtDate(ts) {
+  var d = new Date(ts);
+  var today = new Date(); var yest = new Date(); yest.setDate(yest.getDate()-1);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-IN', {day:'numeric',month:'short'});
+}
+
+// ── ONLINE PRESENCE ──────────────────────────────────
+// Each user writes their heartbeat every 30s; if last beat > 90s ago = offline
+function heartbeat() {
+  if (!CU) return;
+  var key = CU.role === 'admin' ? 'online_admin' : ('online_' + CU.id);
+  S.set(key, Date.now());
+}
+
+function isOnline(uid) {
+  var key = uid === 'admin' ? 'online_admin' : ('online_' + uid);
+  var last = S.get(key) || 0;
+  return (Date.now() - last) < 90000; // 90 seconds
+}
+
+// ── ADMIN CHAT PANEL ─────────────────────────────────
+function loadAdmChat() {
+  renderAdmContacts();
+}
+
+function renderAdmContacts() {
+  var users = S.get('crs_users') || [];
+  var wrap = gEl('adm-chat-contacts');
+  if (!users.length) { wrap.innerHTML = '<div style="padding:14px;font-size:.8rem;color:var(--grey);text-align:center">No users yet</div>'; return; }
+
+  var html = users.map(function(u) {
+    var msgs = getChatMsgs(u.id);
+    var last = msgs.length ? msgs[msgs.length-1] : null;
+    var unread = unreadCount(u.id, true);
+    var online = isOnline(u.id);
+    var av = u.photo
+      ? '<img src="'+u.photo+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">'
+      : '<span style="font-size:.82rem;font-weight:800;color:var(--accent)">'+((u.name||'?')[0].toUpperCase())+'</span>';
+    var pip = '<span class="status-pip '+(online?'on':'off')+'"></span>';
+    var preview = last ? (last.from==='admin'?'You: ':'')+last.text.substring(0,28)+(last.text.length>28?'…':'') : 'No messages yet';
+    var active = ADM_ACTIVE_CHAT_UID === u.id ? ' active-chat' : '';
+    return '<div class="chat-contact'+active+'" data-uid="'+u.id+'" onclick="admOpenChat(\''+u.id+'\')">'+
+      '<div class="chat-contact-av" style="position:relative">'+av+pip+'</div>'+
+      '<div class="chat-contact-info">'+
+        '<div class="chat-contact-name">'+esc(u.name)+'</div>'+
+        '<div class="chat-contact-preview">'+esc(preview)+'</div>'+
+      '</div>'+
+      '<div class="chat-contact-meta">'+
+        '<div class="chat-contact-time">'+(last?fmtTime(last.ts):'')+'</div>'+
+        (unread>0?'<div class="chat-unread-badge">'+unread+'</div>':'')+'</div>'+
+    '</div>';
+  }).join('');
+  wrap.innerHTML = html;
+
+  // Update admin chat badge
+  var total = totalUnreadForAdmin();
+  var badge = gEl('adm-chat-badge');
+  if (badge) {
+    if (total > 0) { badge.textContent = total; badge.style.display = 'flex'; }
+    else badge.style.display = 'none';
+  }
+}
+
+function admOpenChat(uid) {
+  ADM_ACTIVE_CHAT_UID = uid;
+  var users = S.get('crs_users') || [];
+  var u = users.find(function(x){ return x.id === uid; });
+  if (!u) return;
+
+  // Mark admin's read
+  setLastRead('adm_' + uid);
+  renderAdmContacts();
+
+  // Update header
+  var online = isOnline(uid);
+  gEl('adm-chat-with-av').textContent = (u.name||'?')[0].toUpperCase();
+  gEl('adm-chat-with-name').textContent = u.name + (u.role === 'employee' ? ' 👷' : ' 🏢');
+  gEl('adm-chat-with-status').innerHTML =
+    '<span class="'+(online?'online-dot':'offline-dot')+'"></span>'+
+    '<span style="color:var(--grey);font-size:.7rem">'+(online?'Online':'Offline')+'</span>'+
+    '&nbsp;·&nbsp;<span style="color:var(--grey);font-size:.7rem">'+esc(u.role)+'</span>';
+
+  renderAdmMsgs(uid);
+}
+
+function renderAdmMsgs(uid) {
+  var msgs = getChatMsgs(uid);
+  var wrap = gEl('adm-chat-msgs');
+  if (!msgs.length) {
+    wrap.innerHTML = '<div class="chat-empty"><div class="ei">💬</div><p>No messages yet. Say hello!</p></div>';
+    return;
+  }
+  var html = '';
+  var lastDate = '';
+  msgs.forEach(function(m) {
+    var d = fmtDate(m.ts);
+    if (d !== lastDate) { html += '<div class="chat-date-divider">'+d+'</div>'; lastDate = d; }
+    var sent = m.from === 'admin';
+    html += '<div class="chat-msg '+(sent?'sent':'recv')+'">'+
+      '<div class="chat-bubble">'+esc(m.text)+'</div>'+
+      '<div class="chat-time">'+fmtTime(m.ts)+'</div>'+
+    '</div>';
+  });
+  wrap.innerHTML = html;
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function sendAdmMsg() {
+  var input = gEl('adm-chat-input');
+  var text = input.value.trim();
+  if (!text || !ADM_ACTIVE_CHAT_UID) return;
+  var msgs = getChatMsgs(ADM_ACTIVE_CHAT_UID);
+  msgs.push({ from:'admin', text:text, ts:Date.now() });
+  saveChatMsgs(ADM_ACTIVE_CHAT_UID, msgs);
+  input.value = '';
+  renderAdmMsgs(ADM_ACTIVE_CHAT_UID);
+  renderAdmContacts();
+}
+
+// ── USER (EMPLOYEE/CLIENT) CHAT ───────────────────────
+function toggleChatWindow() {
+  CHAT_WINDOW_OPEN = !CHAT_WINDOW_OPEN;
+  var win = gEl('chat-window');
+  if (CHAT_WINDOW_OPEN) {
+    win.classList.add('open');
+    if (CU) { setLastRead('usr_' + CU.id); updateUserChatBadge(); renderUserMsgs(); }
+  } else {
+    win.classList.remove('open');
+  }
+}
+
+function renderUserMsgs() {
+  if (!CU) return;
+  var msgs = getChatMsgs(CU.id);
+  var wrap = gEl('chat-msgs-user');
+  if (!msgs.length) {
+    wrap.innerHTML = '<div class="chat-empty"><div class="ei">👋</div><p>Send a message to CRS Admin</p></div>';
+    return;
+  }
+  var html = '';
+  var lastDate = '';
+  msgs.forEach(function(m) {
+    var d = fmtDate(m.ts);
+    if (d !== lastDate) { html += '<div class="chat-date-divider">'+d+'</div>'; lastDate = d; }
+    var sent = m.from !== 'admin';
+    html += '<div class="chat-msg '+(sent?'sent':'recv')+'">'+
+      '<div class="chat-bubble">'+esc(m.text)+'</div>'+
+      '<div class="chat-time">'+fmtTime(m.ts)+'</div>'+
+    '</div>';
+  });
+  wrap.innerHTML = html;
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function sendUserMsg() {
+  if (!CU) return;
+  var input = gEl('chat-input-user');
+  var text = input.value.trim();
+  if (!text) return;
+  var msgs = getChatMsgs(CU.id);
+  msgs.push({ from:CU.id, fromName:CU.name, text:text, ts:Date.now() });
+  saveChatMsgs(CU.id, msgs);
+  input.value = '';
+  setLastRead('usr_' + CU.id);
+  renderUserMsgs();
+}
+
+function updateUserChatBadge() {
+  if (!CU) return;
+  var count = CHAT_WINDOW_OPEN ? 0 : totalUnreadForUser();
+  var fab = gEl('chat-fab');
+  var badge = gEl('chat-fab-badge');
+  if (!fab || !badge) return;
+  if (count > 0) {
+    badge.textContent = count > 9 ? '9+' : count;
+    badge.style.display = 'flex';
+    fab.classList.add('has-unread');
+  } else {
+    badge.style.display = 'none';
+    fab.classList.remove('has-unread');
+  }
+}
+
+// ── POLLING — check for new messages every 4s ──────────
+function startChatPoll() {
+  if (CHAT_POLL_INTERVAL) clearInterval(CHAT_POLL_INTERVAL);
+  CHAT_POLL_INTERVAL = setInterval(async function() {
+    if (!CU) return;
+    heartbeat();
+    // Sync from cloud every poll cycle
+    if (JB_READY) { await CloudDB.fetchAll(); }
+    if (CU.role === 'admin') {
+      renderAdmContacts();
+      if (ADM_ACTIVE_CHAT_UID) renderAdmMsgs(ADM_ACTIVE_CHAT_UID);
+    } else {
+      updateUserChatBadge();
+      if (CHAT_WINDOW_OPEN) { setLastRead('usr_' + CU.id); renderUserMsgs(); }
+    }
+  }, 4000);
+}
+
+function stopChatPoll() {
+  if (CHAT_POLL_INTERVAL) { clearInterval(CHAT_POLL_INTERVAL); CHAT_POLL_INTERVAL = null; }
+}
+
+// ── SHOW/HIDE FAB ────────────────────────────────────
+function showChatFab() {
+  var fab = gEl('chat-fab');
+  if (fab) fab.style.display = 'flex';
+}
+function hideChatFab() {
+  var fab = gEl('chat-fab');
+  if (fab) fab.style.display = 'none';
+  var win = gEl('chat-window');
+  if (win) win.classList.remove('open');
+  CHAT_WINDOW_OPEN = false;
+  stopChatPoll();
+}
+
+// ─── STARTUP ─────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async function() {
+  // Emails via JS — prevents Cloudflare obfuscation
+  var adm = ['crsitsolutions','@','hotmail.com'].join('');
+  var n1=gEl('contact-email-note'); if(n1) n1.textContent=adm;
+  var n2=gEl('reset-email-display'); if(n2) n2.textContent=adm;
+
+  var dot   = gEl('sync-dot');
+  var label = gEl('sync-label');
+
+  if (!JB_READY) {
+    if (dot)   { dot.style.background='#FF9800'; dot.title='No cloud — local only'; }
+    if (label) label.textContent = 'Local only';
+    gEl('page-auth').classList.add('active');
+    return;
+  }
+
+  // Test connection + preload data
+  if (dot)   { dot.style.background='#FF9800'; dot.title='Connecting…'; }
+  if (label) label.textContent = 'Connecting…';
+
+  var data = await CloudDB.fetchAll();
+
+  if (data) {
+    if (dot)   { dot.style.background='#00C853'; dot.title='Cloud connected ✓'; }
+    if (label) label.textContent = 'Cloud connected ✓';
+  } else {
+    if (dot)   { dot.style.background='#D32F2F'; dot.title='Cannot reach cloud'; }
+    if (label) label.textContent = 'Cloud unreachable';
+  }
+
+  // Restore session if valid
+  var s = Session.get();
+  if (s && (s.role === 'admin' || (s.email === ADMIN_EMAIL) || (s.email === ADMIN_EMAIL2))) {
+    CU = s;
+    if (data) { loadDash(s); return; }
+  }
+  if (s && s.id && data) {
+    var users = S.get('crs_users') || [];
+    var u = users.find(function(x){ return x.id === s.id && x.passSet; });
+    if (u) { CU = u; loadDash(u); return; }
+  }
+
+  gEl('page-auth').classList.add('active');
+});
+  </script>
+</body>
+
+</html>
